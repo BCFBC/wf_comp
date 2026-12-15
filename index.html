@@ -4,791 +4,2312 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tenno Companion — Ultimate Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070b12;
-      --panel: #0f1724;
-      --panel-2: #152033;
-      --border: #253854;
-      --text: #e8f0fc;
-      --muted: #8ea4c2;
-      --accent: #38bdf8;
-      --accent-2: #f59e0b;
-      --danger: #ef4444;
-      --ok: #22c55e;
-      --radius: 12px;
+      --bg-deep: #060911;
+      --panel-bg: #0e1624;
+      --panel-elevated: #141f33;
+      --border-subtle: #22334e;
     }
-
-    * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: radial-gradient(circle at top, #101d30 0%, var(--bg) 55%);
-      color: var(--text);
-      min-height: 100vh;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 88% 8%, rgba(245, 158, 11, 0.07) 0%, transparent 40%);
+      color: #e6eefb;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      padding: 18px 24px;
-      background: rgba(15, 23, 36, 0.92);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      backdrop-filter: blur(8px);
-    }
-
-    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.4px; }
-    .brand small { color: var(--accent); font-weight: 600; letter-spacing: 1px; }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    select, button, input, textarea {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.9rem;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      transition: background 0.15s, border-color 0.15s;
-    }
-    button:hover { background: #1e2e49; border-color: var(--accent); }
-    button.primary { background: #0284c7; border-color: #38bdf8; }
-    button.primary:hover { background: #0369a1; }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 230px 1fr;
-      min-height: calc(100vh - 76px);
-    }
-
-    nav {
-      background: var(--panel);
-      border-right: 1px solid var(--border);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .nav-btn {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: 1px solid transparent;
-      padding: 10px 12px;
-      border-radius: 8px;
-      color: var(--muted);
-    }
-    .nav-btn.active, .nav-btn:hover {
-      background: var(--panel-2);
-      color: var(--text);
-      border-color: var(--border);
-    }
-
-    main { padding: 22px 24px; max-width: 1440px; width: 100%; }
-
-    .status-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 18px;
-      margin-bottom: 20px;
-    }
-
-    .badge-ok { color: var(--ok); font-weight: 700; }
-    .badge-err { color: var(--danger); font-weight: 700; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-    }
-    .card h3 { margin: 0 0 12px; font-size: 1.05rem; color: var(--accent); }
-
-    .item {
-      border-top: 1px solid var(--border);
-      padding: 10px 0;
-      font-size: 0.9rem;
-    }
-    .item:first-of-type { border-top: none; padding-top: 0; }
-    .muted { color: var(--muted); font-size: 0.85rem; }
-    .expiry { color: var(--accent-2); font-size: 0.8rem; display: block; margin-top: 4px; }
-
-    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: center; }
-    .row > * { flex: 1 1 180px; }
-
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
-    th { color: var(--muted); font-weight: 600; }
-
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    @media (max-width: 820px) {
-      .layout { grid-template-columns: 1fr; }
-      nav { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
-      .nav-btn { width: auto; white-space: nowrap; }
-    }
+    .font-display { font-family: 'Orbitron', sans-serif; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #060911; }
+    ::-webkit-scrollbar-thumb { background: #22334e; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
   </style>
 </head>
-<body>
-  <header>
-    <div class="brand">
-      <small>TENNO COMMAND CENTER</small>
-      <h1 id="app-title">Warframe Companion — Ultimate Edition</h1>
-    </div>
-    <div class="controls">
-      <select id="lang-select" aria-label="Language">
-        <option value="DE">Deutsch</option>
-        <option value="EN">English</option>
-      </select>
-      <select id="platform-select" aria-label="Platform">
-        <option value="pc">PC</option>
-        <option value="ps4">PlayStation</option>
-        <option value="xb1">Xbox</option>
-        <option value="swi">Switch</option>
-      </select>
-      <button id="refresh-btn" class="primary">Jetzt aktualisieren</button>
-    </div>
-  </header>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
 
-  <div class="layout">
-    <nav id="nav">
-      <button class="nav-btn active" data-tab="live">Live & Events</button>
-      <button class="nav-btn" data-tab="farming">Farm-Finder & Rechner</button>
-      <button class="nav-btn" data-tab="builds">Build-Editor</button>
-      <button class="nav-btn" data-tab="relics">Prime & Relikte</button>
-      <button class="nav-btn" data-tab="database">Datenbank</button>
-      <button class="nav-btn" data-tab="tracker">Fortschritt & Daily</button>
-      <button class="nav-btn" data-tab="market">Market & Platinum</button>
-    </nav>
-
-    <main>
-      <div class="status-bar">
-        <div>
-          <span id="conn-status" class="badge-ok">● LIVE</span>
-          <span id="last-update" class="muted" style="margin-left:10px;">—</span>
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-[#0e1624]/95 backdrop-blur-md border-b border-[#22334e] px-4 py-3 sm:px-6">
+    <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/20 to-amber-500/20 border border-sky-400/40 flex items-center justify-center shadow-lg shadow-sky-950/50">
+          <svg class="w-6 h-6 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2L4 7l8 15 8-15-8-5z" />
+            <path d="M12 2v20M4 7l8 5 8-5" class="text-sky-400" stroke="currentColor" />
+          </svg>
         </div>
-        <div class="muted">
-          <span id="next-refresh">Sync in 60s</span>
+        <div>
+          <div class="text-[11px] font-bold tracking-[0.2em] text-amber-400 uppercase" data-i18n="subtitle">TENNO COMMAND CENTER</div>
+          <h1 class="font-display text-lg sm:text-xl font-bold tracking-wide text-white">
+            TENNO COMPANION <span class="text-sky-400 text-xs sm:text-sm font-semibold align-middle ml-1">ULTIMATE</span>
+          </h1>
         </div>
       </div>
 
-      <!-- 1. LIVE & EVENTS -->
-      <section id="tab-live" class="tab-panel active">
-        <div id="live-grid" class="grid"></div>
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="inline-flex rounded-xl bg-[#060911] p-1 border border-[#22334e]" role="group" aria-label="Language">
+          <button id="btn-lang-de" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg transition">DE</button>
+          <button id="btn-lang-en" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg transition">EN</button>
+        </div>
+
+        <select id="platform-select" aria-label="Platform" class="bg-[#141f33] text-slate-100 border border-[#22334e] hover:border-sky-400/60 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:border-sky-400 transition">
+          <option value="pc">PC</option>
+          <option value="ps4">PlayStation</option>
+          <option value="xb1">Xbox</option>
+          <option value="swi">Switch</option>
+        </select>
+
+        <button id="refresh-btn" type="button" class="inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-xl px-4 py-2 text-xs sm:text-sm shadow-md shadow-sky-500/20 transition active:scale-95">
+          <svg id="refresh-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+            <path d="M21 3v5h-5" />
+          </svg>
+          <span data-i18n="refreshBtn">Jetzt aktualisieren</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN SHELL -->
+  <div class="flex-1 max-w-[1640px] w-full mx-auto flex flex-col lg:flex-row">
+    
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="lg:w-64 shrink-0 bg-[#0e1624]/85 border-b lg:border-b-0 lg:border-r border-[#22334e] p-3 lg:p-4 flex flex-col justify-between">
+      <div>
+        <nav id="main-nav" class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+          <button type="button" data-tab="live" class="nav-item active flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span data-i18n="navLive">Live & Events</span>
+          </button>
+          <button type="button" data-tab="farming" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span data-i18n="navFarming">Farm-Finder & Rechner</span>
+          </button>
+          <button type="button" data-tab="builds" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            <span data-i18n="navBuilds">Build-Editor & Meta</span>
+          </button>
+          <button type="button" data-tab="relics" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+            <span class="w-2 h-2 rounded-full bg-amber-300"></span>
+            <span data-i18n="navRelics">Prime & Relikt-Optimizer</span>
+          </button>
+          <button type="button" data-tab="database" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+            <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+            <span data-i18n="navDatabase">Datenbank & Guides</span>
+          </button>
+          <button type="button" data-tab="tracker" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+            <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+            <span data-i18n="navTracker">Fortschritt & Daily</span>
+          </button>
+          <button type="button" data-tab="market" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span data-i18n="navMarket">Market & Platinum</span>
+          </button>
+        </nav>
+
+        <!-- TENNO QUICK STATUS -->
+        <div class="hidden lg:block mt-6 p-4 rounded-2xl bg-[#141f33]/80 border border-[#22334e] space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-400" data-i18n="quickOverview">Tenno Status</div>
+          <div class="space-y-2 text-xs text-slate-300">
+            <div class="flex justify-between">
+              <span>Mastery Rank:</span>
+              <span id="stat-mr-badge" class="font-bold text-amber-300">MR 16</span>
+            </div>
+            <div class="flex justify-between">
+              <span data-i18n="statBuilds">Gespeicherte Builds:</span>
+              <span id="stat-builds-count" class="font-bold text-sky-400">0</span>
+            </div>
+            <div class="flex justify-between">
+              <span data-i18n="statRelics">Offene Relikte:</span>
+              <span id="stat-relics-count" class="font-bold text-amber-400">0</span>
+            </div>
+            <div class="flex justify-between">
+              <span data-i18n="statDailies">Daily erledigt:</span>
+              <span id="stat-dailies-count" class="font-bold text-emerald-400">0/8</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BACKUP EXPORT / IMPORT -->
+      <div class="hidden lg:block mt-4 p-3.5 rounded-2xl bg-[#141f33]/50 border border-[#22334e] space-y-2">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400" data-i18n="backupTitle">Daten-Backup</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-export-json" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#0e1624] hover:border-sky-400 border border-[#22334e] text-xs font-semibold text-sky-300 transition">Export</button>
+          <label class="px-2.5 py-1.5 rounded-lg bg-[#0e1624] hover:border-amber-400 border border-[#22334e] text-xs font-semibold text-amber-300 text-center cursor-pointer transition">
+            Import
+            <input id="input-import-json" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <main class="flex-1 p-4 sm:p-6 space-y-6">
+
+      <!-- LIVE STATUS BAR -->
+      <div class="rounded-2xl bg-[#0e1624] border border-[#22334e] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+        <div class="flex flex-wrap items-center gap-3">
+          <span id="live-status-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="live-status-text">LIVE</span>
+          </span>
+          <span id="last-update-text" class="text-xs sm:text-sm text-slate-400">—</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs sm:text-sm">
+          <span class="px-2.5 py-1 rounded-lg bg-[#141f33] border border-[#22334e] text-sky-300 font-mono" id="countdown-text">
+            Sync: 60s
+          </span>
+        </div>
+      </div>
+
+      <!-- TOAST NOTIFICATION -->
+      <div id="toast-banner" class="hidden rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-200 px-4 py-3 text-sm font-medium flex items-center justify-between">
+        <span id="toast-message"></span>
+        <button type="button" onclick="hideToast()" class="text-sky-300 hover:text-white ml-4 font-bold">✕</button>
+      </div>
+
+      <!-- =====================================================================
+           1. LIVE WORLDSTATE RADAR
+           ===================================================================== -->
+      <section id="panel-live" class="tab-panel space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-lg sm:text-xl font-bold text-white" data-i18n="liveHeading">Live Worldstate Radar</h2>
+            <p class="text-xs sm:text-sm text-slate-400" data-i18n="liveSub">Automatische Synchronisierung alle 60 Sekunden über WarframeStat.</p>
+          </div>
+          <input id="live-filter-input" type="text" placeholder="Filter (z. B. Axi, Survival, Forma, Earth)..." class="bg-[#0e1624] border border-[#22334e] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm text-slate-100 w-full sm:w-72 focus:outline-none" />
+        </div>
+
+        <div id="live-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- 2. FARMING & CALCULATOR -->
-      <section id="tab-farming" class="tab-panel">
-        <div class="grid">
-          <div class="card">
-            <h3>Farm-Finder (Orientierungshilfe)</h3>
-            <div class="row">
-              <input id="farm-search" type="text" placeholder="z. B. Orokin Cell, Argon, Kuva..." />
+      <!-- =====================================================================
+           2. INTELLIGENTER FARM-FINDER & RUN-RECHNER (ALLE RESSOURCEN)
+           ===================================================================== -->
+      <section id="panel-farming" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          
+          <!-- Linke 2 Spalten: Durchsuchbare Farming-Datenbank -->
+          <div class="xl:col-span-2 rounded-2xl bg-[#0e1624] border border-[#22334e] p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display text-lg font-bold text-amber-400" data-i18n="farmFinderTitle">Intelligenter Farm-Finder (Komplett-Datenbank)</h2>
+                <p class="text-xs text-slate-400" data-i18n="farmFinderDesc">Alle Standard-, Seltenheits-, Open-World-, Duviri- & Endgame-Ressourcen mit besten Missionen & Loot-Frames.</p>
+              </div>
+              <span id="farm-count-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-[#141f33] border border-[#22334e] text-sky-300">0 Items</span>
             </div>
-            <div id="farm-results"></div>
+
+            <!-- Kategorie-Filter Pills -->
+            <div id="farm-category-pills" class="flex flex-wrap gap-1.5">
+              <button type="button" data-cat="ALL" class="farm-pill active px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition" data-i18n="catAll">Alle</button>
+              <button type="button" data-cat="Seltene Ressourcen" class="farm-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#141f33] text-slate-300 border border-[#22334e] hover:border-amber-400/50 transition">Seltene Ressourcen</button>
+              <button type="button" data-cat="Standard-Ressourcen" class="farm-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#141f33] text-slate-300 border border-[#22334e] hover:border-amber-400/50 transition">Standard-Ressourcen</button>
+              <button type="button" data-cat="Endo, Kuva & Relikte" class="farm-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#141f33] text-slate-300 border border-[#22334e] hover:border-amber-400/50 transition">Endo, Kuva & Relikte</button>
+              <button type="button" data-cat="Open World & Duviri" class="farm-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#141f33] text-slate-300 border border-[#22334e] hover:border-amber-400/50 transition">Open World & Duviri</button>
+              <button type="button" data-cat="Endgame & Arcanes" class="farm-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#141f33] text-slate-300 border border-[#22334e] hover:border-amber-400/50 transition">Endgame & Arcanes</button>
+            </div>
+
+            <div class="relative">
+              <input id="farm-search-input" type="text" placeholder="Suche z. B. Morphide / Morphics, Orokin-Zelle, Argon, Tellurium, Oxium, Pathos Clamps, Voca..." class="w-full bg-[#141f33] border border-[#22334e] focus:border-amber-400 rounded-xl px-4 py-2.5 pr-20 text-sm text-white focus:outline-none" />
+              <button id="farm-clear-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs px-2.5 py-1 rounded-lg bg-[#0e1624] text-slate-300 hover:text-white border border-[#22334e]">Reset</button>
+            </div>
+
+            <div id="farm-results-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1 max-h-[760px] overflow-y-auto pr-1"></div>
           </div>
-          <div class="card">
-            <h3>Drop- & Run-Rechner</h3>
-            <div class="row">
-              <div>
-                <label class="muted">Drop-Chance (%)</label>
-                <input id="drop-chance" type="number" min="0.1" max="100" step="0.1" value="25" />
-              </div>
-              <div>
-                <label class="muted">Ziel-Drops</label>
-                <input id="target-drops" type="number" min="1" max="500" value="3" />
-              </div>
-              <div>
-                <label class="muted">Drops / Run (Ø)</label>
-                <input id="drops-per-run" type="number" min="0.1" max="50" step="0.1" value="1" />
-              </div>
+
+          <!-- Rechte Spalte: Drop- & Run-Rechner -->
+          <div class="rounded-2xl bg-[#0e1624] border border-[#22334e] p-5 space-y-4 h-fit sticky top-20">
+            <div>
+              <h2 class="font-display text-lg font-bold text-sky-400" data-i18n="farmCalcTitle">Farm- & Drop-Rechner</h2>
+              <p class="text-xs text-slate-400" data-i18n="farmCalcDesc">Klicke bei einer Ressource auf „In Rechner laden“ oder gib eigene Werte ein.</p>
             </div>
-            <button id="calc-farm-btn" class="primary">Runs berechnen</button>
-            <div id="farm-calc-out" class="item" style="margin-top:12px;"></div>
+
+            <div id="calc-selected-label" class="text-xs font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2">
+              Ziel: Benutzerdefiniert
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="lblDropChance">Drop-Chance (%)</label>
+                <input id="calc-drop-chance" type="number" min="0.01" max="100" step="0.1" value="15" class="w-full bg-[#141f33] border border-[#22334e] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="lblTargetQty">Benötigte Menge / Teile</label>
+                <input id="calc-target-qty" type="number" min="1" max="10000" step="1" value="4" class="w-full bg-[#141f33] border border-[#22334e] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="lblDropsPerRun">Durchschnittliche Drops / Rotationen pro Run</label>
+                <input id="calc-drops-run" type="number" min="0.1" max="500" step="0.1" value="1" class="w-full bg-[#141f33] border border-[#22334e] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="lblMinutesPerRun">Dauer pro Run (Minuten)</label>
+                <input id="calc-minutes-run" type="number" min="0.5" max="180" step="0.5" value="5" class="w-full bg-[#141f33] border border-[#22334e] focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none" />
+              </div>
+              <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer pt-1">
+                <input id="calc-booster" type="checkbox" class="w-4 h-4 accent-amber-400 rounded" />
+                <span>2x Resource Booster aktiv</span>
+              </label>
+
+              <button id="btn-run-calc" type="button" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl py-2.5 text-sm shadow-md shadow-amber-500/20 transition" data-i18n="btnCalculate">
+                Runs berechnen
+              </button>
+            </div>
+
+            <div id="farm-calc-result" class="rounded-xl bg-[#141f33] border border-sky-400/30 p-4 space-y-1.5 text-sm"></div>
           </div>
         </div>
       </section>
 
-      <!-- 3. BUILD EDITOR -->
-      <section id="tab-builds" class="tab-panel">
-        <div class="grid">
-          <div class="card">
-            <h3>Neuen Build speichern</h3>
-            <div class="row">
-              <input id="build-name" type="text" placeholder="Build-Name (z. B. Steel Path Nuker)" />
-              <select id="build-cat">
-                <option value="Warframe">Warframe</option>
-                <option value="Primary">Primary</option>
-                <option value="Secondary">Secondary</option>
-                <option value="Melee">Melee</option>
-                <option value="Companion">Companion</option>
+      <!-- =====================================================================
+           3. ULTIMATE BUILD-EDITOR & META-VORLAGEN
+           ===================================================================== -->
+      <section id="panel-builds" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          
+          <!-- Build Formular -->
+          <div class="xl:col-span-5 rounded-2xl bg-[#0e1624] border border-[#22334e] p-5 space-y-4 h-fit">
+            <h2 class="font-display text-lg font-bold text-sky-400" data-i18n="buildEditorTitle">Ultimate Build-Editor</h2>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="lblBuildName">Build-Titel *</label>
+                <input id="build-title" type="text" placeholder="z. B. Saryn Steel Path Nuke" class="w-full bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="lblCategory">Kategorie</label>
+                <select id="build-category" class="w-full bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white focus:outline-none">
+                  <option value="Warframe">Warframe</option>
+                  <option value="Primary">Primary</option>
+                  <option value="Secondary">Secondary</option>
+                  <option value="Melee">Melee</option>
+                  <option value="Companion">Companion</option>
+                  <option value="Archwing / Necramech">Archwing / Necramech</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="lblEquipment">Warframe / Waffe</label>
+                <input id="build-item" type="text" placeholder="z. B. Saryn Prime / Torid Incarnon" class="w-full bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="lblPlaystyle">Spielstil-Tag</label>
+                <select id="build-playstyle" class="w-full bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white focus:outline-none">
+                  <option value="Steel Path">Steel Path</option>
+                  <option value="Nuke Build">Nuke Build</option>
+                  <option value="Speed Farming">Speed Farming</option>
+                  <option value="Eidolon / Boss">Eidolon / Boss</option>
+                  <option value="Survival / Endurance">Survival / Endurance</option>
+                  <option value="Support">Support</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="lblForma">Forma & Helminth</label>
+                <input id="build-forma" type="text" placeholder="z. B. 4x Forma | Helminth: Roar" class="w-full bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="lblShards">Arcanes & Archon Shards</label>
+                <input id="build-shards" type="text" placeholder="z. B. Energize + Molt Augmented | 2x Emerald" class="w-full bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="lblMods">Mod-Setup & Strategie</label>
+              <textarea id="build-mods" rows="4" placeholder="Aura/Stance + 8 Mods, Focus-Schule, Rotation..." class="w-full bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400"></textarea>
+            </div>
+
+            <button id="btn-save-build" type="button" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-xl py-2.5 text-sm shadow-md shadow-sky-500/20 transition" data-i18n="btnSaveBuild">
+              Build speichern
+            </button>
+          </div>
+
+          <!-- Gespeicherte Builds Übersicht -->
+          <div class="xl:col-span-7 space-y-4">
+            <div class="rounded-2xl bg-[#0e1624] border border-[#22334e] p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2 flex-1">
+                <input id="build-search" type="text" placeholder="Builds durchsuchen (Warframe, Waffe, Mod)..." class="bg-[#141f33] border border-[#22334e] rounded-xl px-3.5 py-2 text-sm text-white flex-1 min-w-[180px] focus:outline-none" />
+                <select id="build-filter-cat" class="bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none">
+                  <option value="ALL">Alle Kategorien</option>
+                  <option value="Warframe">Warframe</option>
+                  <option value="Primary">Primary</option>
+                  <option value="Secondary">Secondary</option>
+                  <option value="Melee">Melee</option>
+                  <option value="Companion">Companion</option>
+                  <option value="Archwing / Necramech">Archwing / Necramech</option>
+                </select>
+                <select id="build-filter-style" class="bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none">
+                  <option value="ALL">Alle Spielstile</option>
+                  <option value="Steel Path">Steel Path</option>
+                  <option value="Nuke Build">Nuke Build</option>
+                  <option value="Speed Farming">Speed Farming</option>
+                  <option value="Eidolon / Boss">Eidolon / Boss</option>
+                  <option value="Survival / Endurance">Survival / Endurance</option>
+                  <option value="Support">Support</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="builds-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           4. PRIME- & RELIKT-OPTIMIZER
+           ===================================================================== -->
+      <section id="panel-relics" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          
+          <!-- Relikt Inventar & Wishlist -->
+          <div class="xl:col-span-8 rounded-2xl bg-[#0e1624] border border-[#22334e] p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-display text-lg font-bold text-amber-400" data-i18n="relicTitle">Prime- & Void-Relikt Tracker</h2>
+                <p class="text-xs text-slate-400" data-i18n="relicDesc">Verwalte fehlende Prime-Komponenten, Relikt-Tiers, Ducat-Werte & Vault-Status.</p>
+              </div>
+              <select id="relic-era-filter" class="bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-xs font-semibold text-slate-200">
+                <option value="ALL">Alle Eras</option>
+                <option value="Lith">Lith</option>
+                <option value="Meso">Meso</option>
+                <option value="Neo">Neo</option>
+                <option value="Axi">Axi</option>
+                <option value="Requiem">Requiem</option>
               </select>
             </div>
-            <div class="row">
-              <input id="build-item" type="text" placeholder="Warframe / Waffe" />
-              <input id="build-shards" type="text" placeholder="Archon Shards / Arcanes" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+              <select id="relic-era" class="bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white focus:outline-none">
+                <option value="Lith">Lith</option>
+                <option value="Meso">Meso</option>
+                <option value="Neo">Neo</option>
+                <option value="Axi">Axi</option>
+                <option value="Requiem">Requiem</option>
+              </select>
+              <input id="relic-code" type="text" placeholder="Relikt & Teil (z. B. A5 — Gauss Prime Systems)" class="lg:col-span-2 bg-[#141f33] border border-[#22334e] rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none" />
+              <select id="relic-rarity" class="bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white focus:outline-none">
+                <option value="Rare (100 Ducats)">Rare (100 Ducats)</option>
+                <option value="Uncommon (45 Ducats)">Uncommon (45 Ducats)</option>
+                <option value="Common (15 Ducats)">Common (15 Ducats)</option>
+              </select>
+              <select id="relic-status" class="bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white focus:outline-none">
+                <option value="Farmen">Farmen</option>
+                <option value="Im Inventar">Im Inventar</option>
+                <option value="Erledigt">Erledigt</option>
+                <option value="Vaulted">Vaulted</option>
+              </select>
+              <button id="btn-add-relic" type="button" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl px-4 py-2 text-sm transition" data-i18n="btnAdd">
+                +
+              </button>
             </div>
-            <textarea id="build-mods" rows="4" style="width:100%; margin-bottom:10px;" placeholder="Mods, Forma, Polaritäten, Spielstil & Notizen..."></textarea>
-            <button id="save-build-btn" class="primary">Build lokal speichern</button>
+
+            <input id="relic-note" type="text" placeholder="Fundort / Notiz (z. B. Apollo Lua Rot B/C, Radshare)..." class="w-full bg-[#141f33] border border-[#22334e] rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none" />
+
+            <div class="overflow-x-auto pt-2">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-[#22334e] text-xs uppercase text-slate-400">
+                    <th class="py-2.5 px-3">Era</th>
+                    <th class="py-2.5 px-3" data-i18n="thRelicPart">Relikt / Prime-Teil</th>
+                    <th class="py-2.5 px-3">Seltenheit</th>
+                    <th class="py-2.5 px-3">Status</th>
+                    <th class="py-2.5 px-3" data-i18n="thNotes">Notizen</th>
+                    <th class="py-2.5 px-3 text-right" data-i18n="thAction">Aktion</th>
+                  </tr>
+                </thead>
+                <tbody id="relic-table-body" class="divide-y divide-[#22334e]/60"></tbody>
+              </table>
+            </div>
           </div>
-          <div class="card">
-            <h3>Gespeicherte Builds</h3>
-            <div id="build-list"></div>
+
+          <!-- Relikt Refinement Optimizer -->
+          <div class="xl:col-span-4 rounded-2xl bg-[#0e1624] border border-[#22334e] p-5 space-y-4 h-fit">
+            <div>
+              <h3 class="font-display text-base font-bold text-sky-400">Void-Spuren & Refinement Optimizer</h3>
+              <p class="text-xs text-slate-400">Vergleiche Drop-Chancen im Solo-Run vs. 4er Radshare-Squad.</p>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Veredelung (Refinement)</label>
+                <select id="opt-refinement" class="w-full bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white">
+                  <option value="intact">Intact (0 Void Traces)</option>
+                  <option value="exceptional">Exceptional (25 Void Traces)</option>
+                  <option value="flawless">Flawless (50 Void Traces)</option>
+                  <option value="radiant" selected>Radiant (100 Void Traces)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Squad-Größe (gleiches Relikt)</label>
+                <select id="opt-squad" class="w-full bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white">
+                  <option value="1">1 Spieler (Solo / Public)</option>
+                  <option value="2">2 Spieler (2er Share)</option>
+                  <option value="3">3 Spieler (3er Share)</option>
+                  <option value="4" selected>4 Spieler (4er Share / Radshare)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="opt-refinement-output" class="rounded-xl bg-[#141f33] border border-[#22334e] p-4 space-y-2.5 text-xs"></div>
+
+            <div class="rounded-xl bg-[#141f33]/60 border border-amber-500/20 p-3 text-xs text-slate-300 space-y-1">
+              <div class="font-bold text-amber-400">Beste Relikt-Farm-Spots:</div>
+              <div>• <strong>Lith:</strong> Hepit (Void — Capture, ~45s)</div>
+              <div>• <strong>Meso & Neo:</strong> Ukko (Void — Capture, ~50s)</div>
+              <div>• <strong>Axi:</strong> Apollo (Lua — Disruption, Rot B/C)</div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- 4. PRIME & RELICS -->
-      <section id="tab-relics" class="tab-panel">
-        <div class="card">
-          <h3>Prime- & Relikt-Tracker</h3>
-          <div class="row">
-            <input id="relic-name" type="text" placeholder="Relikt / Prime-Teil (z. B. Lith ... / Chassis)" />
-            <select id="relic-status">
-              <option value="Farmen">Farmen</option>
-              <option value="Im Inventar">Im Inventar</option>
-              <option value="Erledigt">Erledigt</option>
+      <!-- =====================================================================
+           5. KOMPLETTE REFERENZ-DATENBANK (ENDGAME, FOCUS, ELEMENTE, BOSSE)
+           ===================================================================== -->
+      <section id="panel-database" class="tab-panel hidden space-y-5">
+        <div class="rounded-2xl bg-[#0e1624] border border-[#22334e] p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-lg font-bold text-indigo-400" data-i18n="dbTitle">Komplette Warframe Referenz-Datenbank</h2>
+              <p class="text-xs text-slate-400" data-i18n="dbDesc">Endgame-Modi, Focus-Schulen, Elementar-Kombinationen & Boss-Drops auf einen Blick.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="db-area-filter" class="bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none">
+                <option value="ALL">Alle Kategorien</option>
+                <option value="Endgame">Endgame-Modi</option>
+                <option value="Focus-Schulen">Focus-Schulen</option>
+                <option value="Elemente & Schaden">Elemente & Schaden</option>
+                <option value="Bosse & Warframe-Drops">Bosse & Warframe-Drops</option>
+              </select>
+              <input id="db-search" type="text" placeholder="Suche (z. B. Viral, Madurai, Rhino, Netracells)..." class="bg-[#141f33] border border-[#22334e] rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none" />
+            </div>
+          </div>
+
+          <div id="db-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           6. FORTSCHRITT, MASTERY RANK, SYNDIKATE & DAILY CHECKLISTE
+           ===================================================================== -->
+      <section id="panel-tracker" class="tab-panel hidden space-y-6">
+        
+        <!-- Mastery Rank & Syndikate Übersicht -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-2xl bg-[#0e1624] border border-[#22334e] p-5 space-y-4">
+            <h2 class="font-display text-lg font-bold text-amber-400">Mastery Rank & Account-Profil</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Aktueller MR</label>
+                <input id="mr-current" type="number" min="0" max="34" value="16" class="w-full bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Ziel-MR</label>
+                <input id="mr-target" type="number" min="1" max="34" value="30" class="w-full bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Steel Path Nodes (%)</label>
+                <input id="sp-percent" type="number" min="0" max="100" value="45" class="w-full bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white" />
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs text-slate-400">
+                <span>Fortschritt zum Ziel-MR</span>
+                <span id="mr-progress-text" class="text-amber-400 font-bold">53%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[#141f33] overflow-hidden">
+                <div id="mr-progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-sky-400 transition-all duration-300" style="width: 53%"></div>
+              </div>
+              <p id="mr-daily-cap-text" class="text-xs text-slate-400 pt-1">Tägliches Standing-Limit (Syndikate / Focus): —</p>
+            </div>
+          </div>
+
+          <!-- Syndikate Standing Tracker -->
+          <div class="rounded-2xl bg-[#0e1624] border border-[#22334e] p-5 space-y-3">
+            <h2 class="font-display text-lg font-bold text-sky-400">Syndikate & Fraktionen</h2>
+            <div id="syndicates-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Daily Checkliste & Persönliche Ziele -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-2xl bg-[#0e1624] border border-[#22334e] p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="font-display text-lg font-bold text-emerald-400" data-i18n="dailyTitle">Daily & Weekly Tenno Checkliste</h2>
+                <p class="text-xs text-slate-400" data-i18n="dailyDesc">Behalte deine täglichen und wöchentlichen Aktivitäten im Blick.</p>
+              </div>
+              <button id="btn-reset-dailies" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-[#141f33] hover:bg-slate-800 border border-[#22334e] text-slate-300 transition" data-i18n="btnReset">
+                Zurücksetzen
+              </button>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold">
+                <span class="text-slate-400" data-i18n="dailyProgress">Fortschritt</span>
+                <span id="daily-progress-label" class="text-emerald-400">0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[#141f33] overflow-hidden">
+                <div id="daily-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div id="daily-checklist-container" class="space-y-2 pt-1"></div>
+          </div>
+
+          <div class="rounded-2xl bg-[#0e1624] border border-[#22334e] p-5 space-y-4">
+            <div>
+              <h2 class="font-display text-lg font-bold text-sky-400" data-i18n="goalsTitle">Persönliche Ziele & Sammlungen</h2>
+              <p class="text-xs text-slate-400" data-i18n="goalsDesc">Tracke Warframes, Incarnon-Waffen, Mods oder Focus-Schulen.</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="goal-category" class="bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white focus:outline-none">
+                <option value="Warframe">Warframe</option>
+                <option value="Incarnon">Incarnon / Waffe</option>
+                <option value="Mod / Arcane">Mod / Arcane</option>
+                <option value="Focus">Focus / Helminth</option>
+              </select>
+              <input id="goal-input" type="text" placeholder="Neues Ziel eingeben..." class="flex-1 bg-[#141f33] border border-[#22334e] rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none" />
+              <button id="btn-add-goal" type="button" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-xl px-4 py-2 text-sm transition" data-i18n="btnAdd">
+                Hinzufügen
+              </button>
+            </div>
+
+            <div id="goals-list-container" class="space-y-2 pt-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           7. MARKET- & PLATINUM-RECHNER
+           ===================================================================== -->
+      <section id="panel-market" class="tab-panel hidden space-y-5">
+        <div class="rounded-2xl bg-[#0e1624] border border-[#22334e] p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-lg font-bold text-amber-400" data-i18n="marketTitle">Market- & Platinum-Rechner</h2>
+              <p class="text-xs text-slate-400" data-i18n="marketDesc">Plane Käufe und Verkäufe mit Platinum-Werten, Bilanz und Credit-Trade-Tax-Rechner.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-copy-market" type="button" class="px-3.5 py-2 rounded-xl bg-[#141f33] hover:bg-slate-800 border border-[#22334e] text-xs font-semibold text-sky-300 transition" data-i18n="btnCopyList">
+                Trade-Chat Text kopieren
+              </button>
+              <button id="btn-clear-market" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-semibold text-rose-300 transition" data-i18n="btnClearList">
+                Liste leeren
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <select id="mkt-type" class="bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white focus:outline-none">
+              <option value="Verkauf">Verkauf (WTS)</option>
+              <option value="Kauf">Kauf (WTB)</option>
             </select>
-            <button id="add-relic-btn" class="primary">Eintrag hinzufügen</button>
-          </div>
-          <table>
-            <thead>
-              <tr><th>Relikt / Teil</th><th>Status</th><th>Aktion</th></tr>
-            </thead>
-            <tbody id="relic-tbody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- 5. DATABASE -->
-      <section id="tab-database" class="tab-panel">
-        <div class="card">
-          <h3>Schnell-Datenbank & Endgame-Referenz</h3>
-          <input id="db-filter" type="text" placeholder="Filter nach Kategorie, Modus oder Stichwort..." style="width:100%; margin-bottom:12px;" />
-          <table>
-            <thead>
-              <tr><th>Bereich</th><th>Eintrag</th><th>Hinweis / Fokus</th></tr>
-            </thead>
-            <tbody id="db-tbody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- 6. TRACKER -->
-      <section id="tab-tracker" class="tab-panel">
-        <div class="grid">
-          <div class="card">
-            <h3>Daily & Weekly Checkliste</h3>
-            <div id="checklist-box"></div>
-          </div>
-          <div class="card">
-            <h3>Persönliche Ziele</h3>
-            <div class="row">
-              <input id="goal-input" type="text" placeholder="Neues Ziel (z. B. Mastery Rank, Focus, Incarnon)..." />
-              <button id="add-goal-btn" class="primary">Hinzufügen</button>
+            <input id="mkt-item-name" type="text" placeholder="Item-Name (z. B. Arcane Energize R5)" class="lg:col-span-2 bg-[#141f33] border border-[#22334e] rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none" />
+            <input id="mkt-unit-price" type="number" min="0" step="1" placeholder="Stückpreis (Pl)" class="bg-[#141f33] border border-[#22334e] rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none" />
+            <div class="flex gap-2">
+              <input id="mkt-qty" type="number" min="1" step="1" value="1" placeholder="Anz." class="w-20 bg-[#141f33] border border-[#22334e] rounded-xl px-3 py-2 text-sm text-white focus:outline-none" />
+              <button id="btn-add-mkt" type="button" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl px-3 py-2 text-sm transition">
+                +
+              </button>
             </div>
-            <div id="goal-list"></div>
+          </div>
+
+          <div class="overflow-x-auto pt-2">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-[#22334e] text-xs uppercase text-slate-400">
+                  <th class="py-2.5 px-3">Typ</th>
+                  <th class="py-2.5 px-3">Item</th>
+                  <th class="py-2.5 px-3">Menge</th>
+                  <th class="py-2.5 px-3">Stückpreis</th>
+                  <th class="py-2.5 px-3">Gesamt</th>
+                  <th class="py-2.5 px-3 text-right">Aktion</th>
+                </tr>
+              </thead>
+              <tbody id="mkt-table-body" class="divide-y divide-[#22334e]/60"></tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2">
+            <div class="rounded-xl bg-[#141f33] border border-emerald-500/30 p-3.5">
+              <div class="text-xs text-slate-400">Einnahmen (WTS)</div>
+              <div id="mkt-sum-sell" class="text-lg font-bold text-emerald-400">0 Pl</div>
+            </div>
+            <div class="rounded-xl bg-[#141f33] border border-rose-500/30 p-3.5">
+              <div class="text-xs text-slate-400">Ausgaben (WTB)</div>
+              <div id="mkt-sum-buy" class="text-lg font-bold text-rose-400">0 Pl</div>
+            </div>
+            <div class="rounded-xl bg-[#141f33] border border-amber-400/40 p-3.5">
+              <div class="text-xs text-slate-400">Netto-Bilanz</div>
+              <div id="mkt-sum-net" class="text-lg font-bold text-amber-400">0 Pl</div>
+            </div>
+            <div class="rounded-xl bg-[#141f33] border border-sky-400/30 p-3.5">
+              <div class="text-xs text-slate-400">Standard Trade Tax (500 Cr/Pl)</div>
+              <div id="mkt-trade-tax" class="text-lg font-bold text-sky-300">0 Credits</div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- 7. MARKET & PLATINUM -->
-      <section id="tab-market" class="tab-panel">
-        <div class="card">
-          <h3>Market- & Platinum-Rechner (Manuelle Werte)</h3>
-          <div class="row">
-            <input id="mkt-item" type="text" placeholder="Item-Name" />
-            <input id="mkt-price" type="number" min="0" step="1" placeholder="Preis (Platinum)" />
-            <input id="mkt-qty" type="number" min="1" step="1" value="1" placeholder="Anzahl" />
-            <button id="add-mkt-btn" class="primary">Hinzufügen</button>
-          </div>
-          <table>
-            <thead>
-              <tr><th>Item</th><th>Anzahl</th><th>Preis / Stück (Pl)</th><th>Summe (Pl)</th><th>Aktion</th></tr>
-            </thead>
-            <tbody id="mkt-tbody"></tbody>
-          </table>
-          <p id="mkt-total" style="margin-top:12px; font-weight:700; color:var(--accent-2);"></p>
-        </div>
-      </section>
     </main>
   </div>
 
+  <!-- FOOTER -->
+  <footer class="border-t border-[#22334e] bg-[#0e1624]/90 px-6 py-4 text-xs text-slate-400">
+    <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span>TENNO COMPANION — ULTIMATE EDITION • Unofficial Community Tool (Not affiliated with Digital Extremes)</span>
+      <span>Live Worldstate powered by <a href="https://docs.warframestat.us/" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">WarframeStat API</a></span>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       COMPLETE APPLICATION SCRIPT
+       ========================================================================= -->
   <script>
-    const API_BASE = "https://api.warframestat.us";
-    const STORAGE_KEY = "tenno_companion_ultimate_v1";
+    (function () {
+      const STORAGE_KEY = "tenno_companion_ultimate_v3";
+      const API_BASE = "https://api.warframestat.us";
 
-    const I18N = {
-      DE: {
-        refresh: "Jetzt aktualisieren",
-        live: "● LIVE VERBUNDEN",
-        errPrefix: "● VERBINDUNG FEHLGESCHLAGEN:",
-        lastUpdate: "Letztes Update",
-        nextRefresh: "Nächster Sync in",
-        empty: "Aktuell keine Daten verfügbar",
-        loading: "Lade Spieldaten...",
-        sections: {
-          fissures: "Void Fissures",
-          alerts: "Alerts",
-          invasions: "Invasionen",
-          events: "Aktuelle Events",
-          sortie: "Sortie",
-          archonHunt: "Archon Hunt",
-          voidTrader: "Baro Ki'Teer",
-          nightwave: "Nightwave",
-          arbitration: "Arbitration",
-          steelPath: "Steel Path"
+      const TRANSLATIONS = {
+        DE: {
+          subtitle: "TENNO COMMAND CENTER",
+          refreshBtn: "Jetzt aktualisieren",
+          navLive: "Live & Events",
+          navFarming: "Farm-Finder & Rechner",
+          navBuilds: "Build-Editor & Meta",
+          navRelics: "Prime & Relikt-Optimizer",
+          navDatabase: "Datenbank & Guides",
+          navTracker: "Fortschritt & Daily",
+          navMarket: "Market & Platinum",
+          quickOverview: "Tenno Status",
+          backupTitle: "Daten-Backup",
+          statBuilds: "Gespeicherte Builds:",
+          statRelics: "Offene Relikte:",
+          statDailies: "Daily erledigt:",
+          liveHeading: "Live Worldstate Radar",
+          liveSub: "Automatische Synchronisierung alle 60 Sekunden über WarframeStat.",
+          liveConnected: "LIVE VERBUNDEN",
+          liveError: "VERBINDUNGSFEHLER (Zeige letzte Daten)",
+          lastUpdate: "Letztes Update",
+          loading: "Lade Live-Spieldaten...",
+          noData: "Aktuell keine aktiven Einträge verfügbar.",
+          syncPrefix: "Nächster Sync:",
+          farmFinderTitle: "Intelligenter Farm-Finder (Komplett-Datenbank)",
+          farmFinderDesc: "Alle Standard-, Seltenheits-, Open-World-, Duviri- & Endgame-Ressourcen mit besten Missionen & Loot-Frames.",
+          catAll: "Alle",
+          farmCalcTitle: "Farm- & Drop-Rechner",
+          farmCalcDesc: "Klicke bei einer Ressource auf „In Rechner laden“ oder gib eigene Werte ein.",
+          lblDropChance: "Drop-Chance (%)",
+          lblTargetQty: "Benötigte Menge / Teile",
+          lblDropsPerRun: "Durchschnittliche Drops / Rotationen pro Run",
+          lblMinutesPerRun: "Dauer pro Run (Minuten)",
+          btnCalculate: "Runs berechnen",
+          buildEditorTitle: "Ultimate Build-Editor",
+          lblBuildName: "Build-Titel *",
+          lblCategory: "Kategorie",
+          lblEquipment: "Warframe / Waffe",
+          lblPlaystyle: "Spielstil-Tag",
+          lblForma: "Forma & Helminth",
+          lblShards: "Arcanes & Archon Shards",
+          lblMods: "Mod-Setup & Strategie",
+          btnSaveBuild: "Build speichern",
+          relicTitle: "Prime- & Void-Relikt Tracker",
+          relicDesc: "Verwalte fehlende Prime-Komponenten, Relikt-Tiers, Ducat-Werte & Vault-Status.",
+          btnAdd: "Hinzufügen",
+          thRelicPart: "Relikt / Prime-Teil",
+          thNotes: "Notizen",
+          thAction: "Aktion",
+          dbTitle: "Komplette Warframe Referenz-Datenbank",
+          dbDesc: "Endgame-Modi, Focus-Schulen, Elementar-Kombinationen & Boss-Drops auf einen Blick.",
+          dailyTitle: "Daily & Weekly Tenno Checkliste",
+          dailyDesc: "Behalte deine täglichen und wöchentlichen Aktivitäten im Blick.",
+          btnReset: "Zurücksetzen",
+          dailyProgress: "Fortschritt",
+          goalsTitle: "Persönliche Ziele & Sammlungen",
+          goalsDesc: "Tracke Warframes, Incarnon-Waffen, Mods oder Focus-Schulen.",
+          marketTitle: "Market- & Platinum-Rechner",
+          marketDesc: "Plane Käufe und Verkäufe mit Platinum-Werten, Bilanz und Credit-Trade-Tax-Rechner.",
+          btnCopyList: "Trade-Chat Text kopieren",
+          btnClearList: "Liste leeren",
+          sections: {
+            fissures: "Void Fissures",
+            alerts: "Alerts",
+            invasions: "Invasionen",
+            events: "Aktuelle Events",
+            sortie: "Sortie",
+            archonHunt: "Archon Hunt",
+            voidTrader: "Baro Ki'Teer",
+            nightwave: "Nightwave",
+            arbitration: "Arbitration",
+            steelPath: "Steel Path"
+          },
+          dailies: [
+            { id: "sortie", label: "Tägliche Sortie abschließen" },
+            { id: "archon", label: "Wöchentliche Archon Hunt (Archon Shard)" },
+            { id: "netracells", label: "Netracells / Deep Archimedea (5x Pulse)" },
+            { id: "sp_incursions", label: "Steel Path Incursions (5x Steel Essence)" },
+            { id: "teshin", label: "Teshin Weekly Kuva / Umbra Forma prüfen" },
+            { id: "circuit", label: "Duviri Circuit (Incarnon / Warframe Pfad)" },
+            { id: "nightwave", label: "Nightwave Daily & Weekly Acts" },
+            { id: "syndicate", label: "Syndicate, Simaris & Focus Standing capen" }
+          ]
         },
-        checklist: [
-          "Sortie abschließen",
-          "Archon Hunt prüfen",
-          "Steel Path Incursions",
-          "Nightwave Acts erledigen",
-          "Syndicate Standing capen",
-          "Extractor / Foundry einsammeln"
-        ]
-      },
-      EN: {
-        refresh: "Refresh now",
-        live: "● LIVE CONNECTED",
-        errPrefix: "● CONNECTION FAILED:",
-        lastUpdate: "Last update",
-        nextRefresh: "Next sync in",
-        empty: "No data currently available",
-        loading: "Loading game data...",
-        sections: {
-          fissures: "Void Fissures",
-          alerts: "Alerts",
-          invasions: "Invasions",
-          events: "Current Events",
-          sortie: "Sortie",
-          archonHunt: "Archon Hunt",
-          voidTrader: "Baro Ki'Teer",
-          nightwave: "Nightwave",
-          arbitration: "Arbitration",
-          steelPath: "Steel Path"
+        EN: {
+          subtitle: "TENNO COMMAND CENTER",
+          refreshBtn: "Refresh now",
+          navLive: "Live & Events",
+          navFarming: "Farm Finder & Calc",
+          navBuilds: "Build Editor & Meta",
+          navRelics: "Prime & Relic Optimizer",
+          navDatabase: "Database & Guides",
+          navTracker: "Progress & Daily",
+          navMarket: "Market & Platinum",
+          quickOverview: "Tenno Status",
+          backupTitle: "Data Backup",
+          statBuilds: "Saved Builds:",
+          statRelics: "Open Relics:",
+          statDailies: "Dailies done:",
+          liveHeading: "Live Worldstate Radar",
+          liveSub: "Automatic 60-second synchronization powered by WarframeStat.",
+          liveConnected: "LIVE CONNECTED",
+          liveError: "CONNECTION ERROR (Showing cached data)",
+          lastUpdate: "Last update",
+          loading: "Loading live game data...",
+          noData: "No active entries currently available.",
+          syncPrefix: "Next sync:",
+          farmFinderTitle: "Intelligent Farm Finder (Complete Database)",
+          farmFinderDesc: "All standard, rare, Open World, Duviri & Endgame resources with top mission nodes & loot frames.",
+          catAll: "All",
+          farmCalcTitle: "Farm & Drop Calculator",
+          farmCalcDesc: "Click 'Load into Calculator' on any resource or enter custom values.",
+          lblDropChance: "Drop Chance (%)",
+          lblTargetQty: "Target Quantity / Parts",
+          lblDropsPerRun: "Average Drops / Rotations per Run",
+          lblMinutesPerRun: "Minutes per Run",
+          btnCalculate: "Calculate Runs",
+          buildEditorTitle: "Ultimate Build Editor",
+          lblBuildName: "Build Title *",
+          lblCategory: "Category",
+          lblEquipment: "Warframe / Weapon",
+          lblPlaystyle: "Playstyle Tag",
+          lblForma: "Forma & Helminth",
+          lblShards: "Arcanes & Archon Shards",
+          lblMods: "Mod Setup & Strategy",
+          btnSaveBuild: "Save Build",
+          relicTitle: "Prime & Void Relic Tracker",
+          relicDesc: "Track missing Prime parts, Relic tiers, Ducat values & Vault status.",
+          btnAdd: "Add",
+          thRelicPart: "Relic / Prime Part",
+          thNotes: "Notes",
+          thAction: "Action",
+          dbTitle: "Complete Warframe Reference Database",
+          dbDesc: "Endgame modes, Focus schools, Elemental combos & Boss drops at a glance.",
+          dailyTitle: "Daily & Weekly Tenno Checklist",
+          dailyDesc: "Stay on top of your daily and weekly rotations.",
+          btnReset: "Reset",
+          dailyProgress: "Progress",
+          goalsTitle: "Personal Goals & Collections",
+          goalsDesc: "Track Warframes, Incarnon weapons, Mods or Focus schools.",
+          marketTitle: "Market & Platinum Calculator",
+          marketDesc: "Plan WTS/WTB trades with Platinum balance and Credit trade tax calculation.",
+          btnCopyList: "Copy Trade-Chat Text",
+          btnClearList: "Clear List",
+          sections: {
+            fissures: "Void Fissures",
+            alerts: "Alerts",
+            invasions: "Invasions",
+            events: "Current Events",
+            sortie: "Sortie",
+            archonHunt: "Archon Hunt",
+            voidTrader: "Baro Ki'Teer",
+            nightwave: "Nightwave",
+            arbitration: "Arbitration",
+            steelPath: "Steel Path"
+          },
+          dailies: [
+            { id: "sortie", label: "Complete Daily Sortie" },
+            { id: "archon", label: "Weekly Archon Hunt (Archon Shard)" },
+            { id: "netracells", label: "Netracells / Deep Archimedea (5x Pulses)" },
+            { id: "sp_incursions", label: "Steel Path Incursions (5x Steel Essence)" },
+            { id: "teshin", label: "Check Teshin Weekly Kuva / Umbra Forma" },
+            { id: "circuit", label: "Duviri Circuit (Incarnon / Warframe Path)" },
+            { id: "nightwave", label: "Nightwave Daily & Weekly Acts" },
+            { id: "syndicate", label: "Cap Syndicate, Simaris & Focus Standing" }
+          ]
+        }
+      };
+
+      // =========================================================================
+      // UMFASSENDE RESSOURCEN- & FARMING-DATENBANK (DE + EN)
+      // =========================================================================
+      const FARM_DATABASE = [
+        // --- SELTENE RESSOURCEN ---
+        {
+          name: "Morphide / Morphics",
+          category: "Seltene Ressourcen",
+          locations: "Merkur (Tolstoj / M Prime / Elion), Mars (Wahiba / Augustus / Kadesh), Europa, Pluto",
+          frames: "Nekros (Desecrate), Khora (Pilfering Strangledome), Hydroid (Pilfering Swarm)",
+          chance: 12, perRun: 2, mins: 4,
+          tips: "Wahiba (Mars - Dark Sector Survival) mit Nekros/Khora oder schnelle Boss-Runs auf Captain Vor (Merkur) & Lech Kril (Mars)."
         },
-        checklist: [
-          "Complete Sortie",
-          "Check Archon Hunt",
-          "Steel Path Incursions",
-          "Complete Nightwave Acts",
-          "Cap Syndicate Standing",
-          "Collect Extractors & Foundry"
-        ]
+        {
+          name: "Orokin-Zelle / Orokin Cell",
+          category: "Seltene Ressourcen",
+          locations: "Ceres (Gabbro / Seimeni), Saturn (Helene / Terrorem), Deimos (Magnacidium - Lephantis)",
+          frames: "Nekros, Khora, Hydroid, Speed Nova",
+          chance: 15, perRun: 3, mins: 5,
+          tips: "Gabbro (Ceres) oder Helene (Saturn) im Squad + Resource Booster. Lephantis auf Deimos hat 4 Boss-Köpfe mit jeweils eigener Drop-Chance."
+        },
+        {
+          name: "Argon-Kristall / Argon Crystal",
+          category: "Seltene Ressourcen",
+          locations: "Void (Teshub, Hepit, Ukko, Mot)",
+          frames: "Xaku / Limbo (Max Range Container-Break), Nekros",
+          chance: 20, perRun: 2, mins: 3,
+          tips: "Zerfällt alle 24h um 50%! Immer nur direkt vor dem Bau farmen. In Teshub/Hepit alle Argon-Pegmatit-Formationen zerstören."
+        },
+        {
+          name: "Neural-Sensoren / Neural Sensors",
+          category: "Seltene Ressourcen",
+          locations: "Jupiter (Cameria / Io / Themisto - Alad V), Kuva Fortress",
+          frames: "Nekros, Khora, Titania / Volt (Alad V Speedrun)",
+          chance: 25, perRun: 2, mins: 3,
+          tips: "Themisto (Jupiter) gegen Alad V dauert unter 90 Sekunden und droppt sehr zuverlässig 1–2 Neural-Sensoren."
+        },
+        {
+          name: "Neuroden / Neurodes",
+          category: "Seltene Ressourcen",
+          locations: "Erde (Cambria / Mariana), Lua (Tycho / Plato), Deimos (Terrorem / Magnacidium)",
+          frames: "Nekros, Khora, Xaku",
+          chance: 15, perRun: 2, mins: 5,
+          tips: "Terrorem (Deimos) oder Lua-Missionen kombinieren Neuroden mit Orokin-Zellen und Sentient-Drops."
+        },
+        {
+          name: "Steuerungsmodul / Control Module",
+          category: "Seltene Ressourcen",
+          locations: "Void (Mot / Ani / Ukko), Europa (Larzac), Neptun (Laomedeia)",
+          frames: "Nekros, Khora",
+          chance: 35, perRun: 5, mins: 5,
+          tips: "Droppt im Void extrem häufig – 10 Minuten Mot oder Ani decken den Bedarf für lange Zeit."
+        },
+        {
+          name: "Tellurium",
+          category: "Seltene Ressourcen",
+          locations: "Uranus (Ophelia - Archwing Submersible), Railjack-Missionen",
+          frames: "Nekros, Khora, Speed Nova",
+          chance: 8, perRun: 1.5, mins: 10,
+          tips: "Zählt als Archwing-Drop! In Ophelia (Uranus) spawnen normale Gegner auf Land, droppen aber dennoch Tellurium."
+        },
+        {
+          name: "Gallium",
+          category: "Seltene Ressourcen",
+          locations: "Mars (Wahiba / Augustus / War), Uranus (Ophelia / Assur)",
+          frames: "Nekros, Khora, Hydroid",
+          chance: 18, perRun: 2.5, mins: 5,
+          tips: "Auf Mars zusammen mit Morphiden farmbar; auf Uranus zusammen mit Polymer-Bündeln und Plastiden."
+        },
+        {
+          name: "Oxium",
+          category: "Seltene Ressourcen",
+          locations: "Jupiter (Io - Defense), Corpus-Missionen (Galatea Neptun)",
+          frames: "Nekros, Khora, Ivara (Prowl)",
+          chance: 100, perRun: 180, mins: 10,
+          tips: "Wird nur von Oxium Ospreys gedroppt – diese müssen abgeschossen werden, BEVOR sie sich selbst sprengen!"
+        },
+        {
+          name: "Nitain-Extrakt / Nitain Extract",
+          category: "Seltene Ressourcen",
+          locations: "Nightwave Cred-Shop (15 Creds = 5x Nitain), Ghoul Purge Bounties",
+          frames: "Beliebig (Nightwave Challenges abschließen)",
+          chance: 100, perRun: 5, mins: 10,
+          tips: "Mit Abstand am schnellsten über Nightwave Cred Offerings kaufen statt auf seltene Sabotage-Caches zu warten."
+        },
+
+        // --- STANDARD-RESSOURCEN ---
+        {
+          name: "Plastide / Plastids",
+          category: "Standard-Ressourcen",
+          locations: "Uranus (Ophelia / Assur), Saturn (Piscinas / Helene), Eris (Zabala)",
+          frames: "Nekros, Khora, Hydroid, Speed Nova",
+          chance: 100, perRun: 350, mins: 10,
+          tips: "Ophelia (Uranus) oder Piscinas (Saturn) im Dark Sector mit Loot-Squad."
+        },
+        {
+          name: "Polymer-Bündel / Polymer Bundle",
+          category: "Standard-Ressourcen",
+          locations: "Uranus (Ophelia / Assur), Venus (Gabii / Malva), Merkur (Apollodorus)",
+          frames: "Khora, Nekros, Speed Nova",
+          chance: 100, perRun: 600, mins: 10,
+          tips: "Assur auf Uranus (Dark Sector Survival) hat einen hohen Ressourcen-Bonus für Polymer-Bündel."
+        },
+        {
+          name: "Nanosporen / Nano Spores",
+          category: "Standard-Ressourcen",
+          locations: "Deimos (Terrorem), Saturn (Piscinas), Eris (Akkad / Zabala)",
+          frames: "Nekros, Khora, Speed Nova",
+          chance: 100, perRun: 2500, mins: 10,
+          tips: "Akkad (Eris) oder Terrorem (Deimos) liefern tausende Nanosporen in wenigen Minuten."
+        },
+        {
+          name: "Ferrit / Ferrite",
+          category: "Standard-Ressourcen",
+          locations: "Merkur (Apollodorus), Erde (Gabii / E Prime), Void (Ani)",
+          frames: "Nekros, Khora, Xaku",
+          chance: 100, perRun: 1200, mins: 10,
+          tips: "Ani im Void verbindet Ferrit mit Argon-Kristallen und Steuerungsmodulen."
+        },
+        {
+          name: "Rubedo",
+          category: "Standard-Ressourcen",
+          locations: "Pluto (Hieracon), Erde (Cambria), Europa (Larzac), Sedna (Hydron)",
+          frames: "Nekros, Khora, Xaku",
+          chance: 100, perRun: 800, mins: 10,
+          tips: "Hydron (Sedna) beim Leveln oder Hieracon (Pluto) beim Cryotic-Farmen mitnehmen."
+        },
+        {
+          name: "Legierungsplatte / Alloy Plate",
+          category: "Standard-Ressourcen",
+          locations: "Venus (Malva / Tessera), Ceres (Gabbro), Pluto (Hieracon), Sedna",
+          frames: "Nekros, Khora",
+          chance: 100, perRun: 1000, mins: 10,
+          tips: "Gabbro auf Ceres verbindet Legierungsplatten direkt mit Orokin-Zellen."
+        },
+        {
+          name: "Schaltkreise / Circuits",
+          category: "Standard-Ressourcen",
+          locations: "Venus (Malva / Kiliken), Ceres (Gabbro / Seimeni), Kuva Fortress",
+          frames: "Nekros, Khora, Xaku",
+          chance: 100, perRun: 700, mins: 10,
+          tips: "Malva (Venus) oder Seimeni (Ceres) sind ideal für schnelle Schaltkreis-Runs."
+        },
+        {
+          name: "Bergungsgut / Salvage",
+          category: "Standard-Ressourcen",
+          locations: "Jupiter (Cameria / Io), Mars (Wahiba), Sedna (Hydron)",
+          frames: "Nekros, Khora",
+          chance: 100, perRun: 1500, mins: 10,
+          tips: "Cameria (Jupiter) kombiniert Bergungsgut, Hexenon und Neural-Sensoren."
+        },
+        {
+          name: "Kryotik / Cryotic",
+          category: "Standard-Ressourcen",
+          locations: "Pluto (Hieracon), Venus (Kiliken), Erde (Everest), Europa (Lilith)",
+          frames: "Frost, Vauban, Limbo, Khora (Defensiv-Frames)",
+          chance: 100, perRun: 600, mins: 8,
+          tips: "Jeder abgeschlossene Excavator gibt exakt 100 Cryotic (200 mit Resource Booster). Mehrere Bohrer gleichzeitig betreiben!"
+        },
+        {
+          name: "Hexenon",
+          category: "Standard-Ressourcen",
+          locations: "Jupiter (Cameria / Amalthea / Thebe — Gas City Tileset)",
+          frames: "Nekros, Khora, Hydroid",
+          chance: 25, perRun: 35, mins: 10,
+          tips: "Droppt ausschließlich auf Jupiter. Zusätzlich Distilling Extractor auf Jupiter platzieren!"
+        },
+        {
+          name: "Mutagen-Probe / Mutagen Sample",
+          category: "Standard-Ressourcen",
+          locations: "Deimos (Terrorem — Orokin Derelict), Eris (Zabala)",
+          frames: "Nekros, Khora, Hydroid, Speed Nova",
+          chance: 20, perRun: 25, mins: 10,
+          tips: "Auf Deimos (ehemals Orokin Derelict) deutlich höhere Drop-Rate als auf Eris! Wichtig für Hema-Forschung im Dojo."
+        },
+
+        // --- ENDO, KUVA & RELIKTE ---
+        {
+          name: "Endo",
+          category: "Endo, Kuva & Relikte",
+          locations: "Arbitrations, Sedna (Vodyanoi — Rathuum), Zariman Tier-5 Bounties, Railjack",
+          frames: "Nidus, Khora, Nekros (Rathuum Meta) | Xaku / Titania (Bounties)",
+          chance: 100, perRun: 3500, mins: 8,
+          tips: "Doppelte Mods in Endo umwandeln und Ayatan-Skulpturen mit Cyan/Amber Stars bestücken."
+        },
+        {
+          name: "Kuva",
+          category: "Endo, Kuva & Relikte",
+          locations: "Teshin Steel Essence Shop (10k Kuva), Kuva Siphon / Flood, Requiem Fissures",
+          frames: "Wukong / Titania (Siphon Speedrun), Saryn / Mesa (Kuva Survival)",
+          chance: 100, perRun: 1200, mins: 5,
+          tips: "Steel Essence wöchentlich bei Teshin gegen 10.000er Kuva-Pakete tauschen ist die effizienteste Quelle."
+        },
+        {
+          name: "Void-Relikte / Void Relics (Lith, Meso, Neo, Axi)",
+          category: "Endo, Kuva & Relikte",
+          locations: "Void: Hepit (Lith), Ukko (Meso/Neo) | Lua: Apollo (Axi Disruption)",
+          frames: "Titania Prime / Volt (Capture <60s), Mesa / Octavia (Apollo Disruption)",
+          chance: 100, perRun: 1, mins: 1.5,
+          tips: "In Apollo (Lua) ab Runde 3 absichtlich Conduits scheitern lassen, um dauerhaft in Rotation B für 100% Axi-Relikte zu bleiben."
+        },
+        {
+          name: "Aya & Regal Aya",
+          category: "Endo, Kuva & Relikte",
+          locations: "Void Capture (Hepit / Ukko), Deimos / Cetus / Fortuna Tier-5 Bounties, Relic Packs",
+          frames: "Titania Prime / Volt (Void), Mesa / Wukong (Open World Bounties)",
+          chance: 33, perRun: 1, mins: 3,
+          tips: "Aya bei Varzia (Maroos Basar) gegen Prime Resurgence Relikte eintauschen. Syndikat-Standing für Relic Packs nutzen!"
+        },
+        {
+          name: "Void-Spuren / Void Traces",
+          category: "Endo, Kuva & Relikte",
+          locations: "Schnelle Void Fissures (Capture / Exterminate / Rescue)",
+          frames: "Titania Prime, Gauss, Volt (mit Smeeta / Resource Booster)",
+          chance: 100, perRun: 25, mins: 2,
+          tips: "Resource Booster verdoppelt Void-Spuren! 100 Spuren werden für ein Radiant-Relikt benötigt."
+        },
+
+        // --- OPEN WORLD & DUVIRI ---
+        {
+          name: "Pathos-Klammern / Pathos Clamps",
+          category: "Open World & Duviri",
+          locations: "Duviri: The Lone Story (10 Clamps normal / 15 Clamps Steel Path)",
+          frames: "Waffen/Frames aus Teshins Höhle (Orowyrm-Bosskampf am Ende)",
+          chance: 100, perRun: 10, mins: 15,
+          tips: "„The Lone Story“ überspringt Nebenaufgaben und führt direkt zu den 6 Haupt-Etappen + Orowyrm für Incarnon-Installation."
+        },
+        {
+          name: "Mother Tokens / Mutter-Marken (Entrati)",
+          category: "Open World & Duviri",
+          locations: "Cambion Drift (Deimos) — Tier-5 Bounties bei Mother",
+          frames: "Mesa Prime, Wukong, Octavia",
+          chance: 100, perRun: 120, mins: 10,
+          tips: "Ein einzelner Tier-5 Bounty-Run liefert über 100 Mother Tokens – damit ist das tägliche Entrati-Limit sofort gedeckt."
+        },
+        {
+          name: "Scintillant",
+          category: "Open World & Duviri",
+          locations: "Cambion Drift Isolation Vaults (schwebend im Raum) & Tier-1/2 Bounties",
+          frames: "Xaku / Titania (fliegend in Isolation Vaults einsammeln)",
+          chance: 35, perRun: 2, mins: 8,
+          tips: "Auf das charakteristische Summgeräusch in den großen Isolation-Vault-Hallen achten und per Void Sling / Titania berühren."
+        },
+        {
+          name: "Necrathene, Thaumica & Hesperon",
+          category: "Open World & Duviri",
+          locations: "Cambion Drift (Deimos) & Orb Vallis (Venus) — Mining & Obelisken",
+          frames: "Ivara (unsichtbar Minen abbauen) + Sunpoint Plasma Drill",
+          chance: 40, perRun: 6, mins: 10,
+          tips: "In der Cambion Drift die Requiem-Obelisken mit dem Operator-Amp aktivieren und Gegner darin besiegen droppt seltene Erze direkt!"
+        },
+        {
+          name: "Seriglass Shard / Seriglas-Scherbe",
+          category: "Open World & Duviri",
+          locations: "Necralisk (Deimos) — Grandmother Token-Tausch (20 Grandmother Tokens)",
+          frames: "Alle Entrati-Familienmitglieder (Son, Daughter, Father, Otak, Mother)",
+          chance: 100, perRun: 1, mins: 20,
+          tips: "Tokens der Familienmitglieder bei Grandmother gegen Grandmother Tokens tauschen; benötigt für Trumna, Sepulcrum & Rang 5."
+        },
+        {
+          name: "Toroids (Vega, Calda, Sola, Crisma, Lazulite)",
+          category: "Open World & Duviri",
+          locations: "Orb Vallis: Spaceport (Vega), Enrichment Labs (Calda), Temple of Profit (Sola) | Profit-Taker / Exploiter",
+          frames: "Nekros, Khora, Hydroid (mit Alarmstufe 4 im Innenbereich)",
+          chance: 15, perRun: 4, mins: 10,
+          tips: "Crisma Toroid (6.000 Standing) droppt vom Profit-Taker; Lazulite Toroid (12.000 Standing) vom Exploiter Orb."
+        },
+
+        // --- ENDGAME & ARCANES ---
+        {
+          name: "Stahl-Essenz / Steel Essence",
+          category: "Endgame & Arcanes",
+          locations: "Daily Steel Path Incursions (5x pro Mission) & Acolyte-Spawns (alle ~5 Min.)",
+          frames: "Khora, Nekros, Saryn, Revenant (Steel Path Meta)",
+          chance: 100, perRun: 5, mins: 4,
+          tips: "Acolytes droppen 2 Steel Essence (4 mit Booster). 6 tägliche Incursions bringen mindestens 30 Steel Essence pro Tag."
+        },
+        {
+          name: "Vitus-Essenz / Vitus Essence",
+          category: "Endgame & Arcanes",
+          locations: "Arbitrations (Rotation A/B/C Belohnungen & Arbitration Shield Drones)",
+          frames: "Saryn, Mirage, Mesa, Wisp (mit 300% Arbitration-Buff-Frame)",
+          chance: 10, perRun: 8, mins: 15,
+          tips: "Arbitration-Drohnen droppen Vitus-Essenz direkt als physischen Drop – Loot-Frames und Resource Booster wirken darauf!"
+        },
+        {
+          name: "Riven-Scherben / Riven Slivers",
+          category: "Endgame & Arcanes",
+          locations: "Eximus-Einheiten (besonders auf Steel Path) & Requiem Relikte",
+          frames: "Nekros, Khora, Saryn",
+          chance: 12, perRun: 3, mins: 10,
+          tips: "10 Riven-Scherben wöchentlich bei Palladino (Iron Wake, Erde) gegen Riven Mods, 35.000 Kuva und 150.000 Credits tauschen."
+        },
+        {
+          name: "Corrupted Holokeys",
+          category: "Endgame & Arcanes",
+          locations: "Void Storm Railjack-Missionen (besonders Veil Proxima: 10 Holokeys)",
+          frames: "Lavos / Hildryn (Railjack Fähigkeiten-Spam) + Crew",
+          chance: 37.5, perRun: 10, mins: 8,
+          tips: "40 Corrupted Holokeys werden bei Ergo Glast (Perrin Sequence) für Tenet-Nahkampfwaffen benötigt."
+        },
+        {
+          name: "Voca & Stela (Entrati / Albrecht's Laboratories)",
+          category: "Endgame & Arcanes",
+          locations: "Deimos: Albrecht's Laboratories (Munio, Cambire, Persto, Netracells)",
+          frames: "Xaku / Limbo (Max Range Container-Break) + Golden Instinct / Parallax Air Support",
+          chance: 100, perRun: 8, mins: 8,
+          tips: "Parallax Landungsschiff („Orokin Eye“) markiert Voca und Ayatan-Skulpturen im Umkreis von 150m sofort auf der Minimap!"
+        },
+        {
+          name: "Eidolon Arcanes & Scherben / Shards",
+          category: "Endgame & Arcanes",
+          locations: "Plains of Eidolon (Nachtzyklus: Tridolon Capture) & Loid Arcane Dissolution (Vosfor)",
+          frames: "Volt Prime, Trinity, Harrow, Wisp",
+          chance: 100, perRun: 3, mins: 15,
+          tips: "Überflüssige Arcanes aus Steel Path / Zariman bei Loid in Vosfor auflösen und Eidolon-Arcane-Packs ziehen!"
+        }
+      ];
+
+      // =========================================================================
+      // KOMPLETTE REFERENZ-DATENBANK (ENDGAME, FOCUS, ELEMENTE, BOSSE)
+      // =========================================================================
+      const REFERENCE_DB = [
+        // Endgame-Modi
+        {
+          area: "Endgame",
+          title: "The Steel Path",
+          badge: "+100 Level | +100% Drop Chance",
+          desc: "Schaltet sich frei, sobald alle regulären Sternenkarten-Knoten abgeschlossen sind. Liefert Steel Essence & Acolyte Arcanes (Primary/Secondary Merciless & Deadhead)."
+        },
+        {
+          area: "Endgame",
+          title: "Arbitrations",
+          badge: "Endo & Galvanized Mods",
+          desc: "Endlos-Missionen ohne reguläre Wiederbelebung (Revive über 5 Resurgence-Tokens). Vitus Essence bei den Arbiters of Hexis gegen Galvanized Mods tauschen."
+        },
+        {
+          area: "Endgame",
+          title: "Archon Hunts",
+          badge: "Wöchentlich | Archon Shards",
+          desc: "Drei aufeinanderfolgende Missionen (Level 130–150) mit Archon Boreal, Amar oder Nira am Ende für Crimson, Amber oder Azure Archon Shards."
+        },
+        {
+          area: "Endgame",
+          title: "Netracells & Deep Archimedea",
+          badge: "Albrecht's Laboratories",
+          desc: "5 wöchentliche Search Pulses für Tauforged Archon Shards, Melee Arcane Adapters und exklusive Melee Arcanes (z. B. Melee Influence, Crescendo)."
+        },
+        {
+          area: "Endgame",
+          title: "The Duviri Circuit (Steel Path)",
+          badge: "Incarnon Genesis Adapter",
+          desc: "Wöchentliche Rotation für Incarnon-Adapter (Torid, Latron, Strun, Dual Toxocyst, Burston, Lex, Ceramic Dagger) auf Tier 5 und Tier 10."
+        },
+        // Focus-Schulen
+        {
+          area: "Focus-Schulen",
+          title: "Madurai (Schaden & Eidolon / Boss Meta)",
+          badge: "Void Strike | Power Transfer",
+          desc: "Void Strike gibt bis zu +1000% Schaden für 8s; Sling Strength verleiht +40% Ability Strength nach zweifachem Void Sling. Beste Wahl für Eidolons, Void Angels & Casters."
+        },
+        {
+          area: "Focus-Schulen",
+          title: "Zenurik (Energie-Regeneration)",
+          badge: "Wellspring | Hardened Wellspring",
+          desc: "Erzeugt eine Energie-Zone (5 Energie/Sekunde + 20% Ability Strength). Perfekt für energiehungrige Frames ohne Arcane Energize."
+        },
+        {
+          area: "Focus-Schulen",
+          title: "Unairu (Armor Strip & Knockdown-Immunität)",
+          badge: "Caustic Strike | Poise",
+          desc: "Caustic Strike entfernt 100% Rüstung im Bereich; Poise verleiht 40s Immunität gegen Niederschläge (ersetzt Primed Sure Footed); Last Gasp erlaubt Selbst-Wiederbelebung."
+        },
+        {
+          area: "Focus-Schulen",
+          title: "Vazarin (Unverwundbarkeit & Heilung)",
+          badge: "Protective Sling",
+          desc: "Void Sling durch den eigenen Warframe macht ihn für 5 Sekunden unverwundbar und heilt 60% Leben – extrem stark für Level-Cap Endurance."
+        },
+        {
+          area: "Focus-Schulen",
+          title: "Naramon (Nahkampf-Combo & Affinity)",
+          badge: "Power Spike | Affinity Spike",
+          desc: "Combo-Zähler verfällt nur noch um 5 statt komplett auf 0; +45% mehr Affinity auf Nahkampfwaffen-Kills."
+        },
+        // Elemente & Schaden
+        {
+          area: "Elemente & Schaden",
+          title: "Viral (Kälte + Gift / Cold + Toxin)",
+          badge: "+100% bis +325% Schaden auf Leben",
+          desc: "Der wichtigste Status-Effekt im Spiel: Erhöht den erlittenen Schaden an der Gesundheit bei 10 Stacks um +325%. Ideal kombiniert mit Slash (Hunter Munitions) oder Hitze."
+        },
+        {
+          area: "Elemente & Schaden",
+          title: "Korrosion (Elektrizität + Gift / Electric + Toxin)",
+          badge: "-80% Rüstung (100% mit 2x Emerald Shard)",
+          desc: "Reduziert gegnerische Rüstung um bis zu 80%. Mit zwei grünen Emerald Archon Shards (+2 Max Corrosive Stacks) erreicht Korrosion 100% Full Armor Strip!"
+        },
+        {
+          area: "Elemente & Schaden",
+          title: "Magnetismus (Kälte + Elektrizität)",
+          badge: "+325% Schaden gegen Schilde & Overguard",
+          desc: "Verstärkt Schaden gegen Corpus-Schilde und Eximus-Overguard massiv und verhindert Schild-Regeneration."
+        },
+        {
+          area: "Elemente & Schaden",
+          title: "Strahlung (Hitze + Elektrizität / Heat + Electric)",
+          badge: "Eidolons, Archons & Murmur",
+          desc: "Sehr effektiv gegen Alloy Armor, Eidolons und Murmur-Gegner; lässt getroffene Gegner zudem aufeinander schießen."
+        },
+        {
+          area: "Elemente & Schaden",
+          title: "Hitze & Schnitt (Heat + Slash)",
+          badge: "DoT + -50% Rüstung",
+          desc: "Hitze-Procs stapeln unendlich, reduzieren Rüstung um 50% und erneuern die Dauer aller bisherigen Hitze-Ticks. Schnitt (Slash) ignoriert Rüstung komplett."
+        },
+        // Bosse & Warframe Drops
+        {
+          area: "Bosse & Warframe-Drops",
+          title: "Wisp (Ropalolyst — Jupiter)",
+          badge: "Amalgam Mods & Wisp Teile",
+          desc: "Schilde mit Operator-Amp brechen, auf den Ropalolysten aufspringen und ihn in aufgeladene Kondensatoren lenken."
+        },
+        {
+          area: "Bosse & Warframe-Drops",
+          title: "Khora (Sanctuary Onslaught)",
+          badge: "Rotation A/B/C",
+          desc: "Khora-Komponenten droppen in regulärem Sanctuary Onslaught (Chassis Rot A, Neuroptics Rot B, Systems & Blueprint Rot C) oder über The Duviri Circuit."
+        },
+        {
+          area: "Bosse & Warframe-Drops",
+          title: "Protea (Granum Void — Extended)",
+          badge: "Xerxes / Golden Hand Tribute",
+          desc: "In Corpus-Schiff-Missionen (z. B. Hydra Pluto) eine Zenith Granum Crown an der Goldenen Hand einsetzen und 75 Kills (Tier 3) erreichen."
+        },
+        {
+          area: "Bosse & Warframe-Drops",
+          title: "Gauss & Acceltra / Akarius (Kelpie — Sedna)",
+          badge: "Disruption Rotation C",
+          desc: "Gauss-Komponenten droppen in Rotation C auf Kelpie (Sedna); Acceltra & Akarius Blueprints droppen von Demolishern auf Ur (Uranus)."
+        },
+        {
+          area: "Bosse & Warframe-Drops",
+          title: "Rhino, Mag, Excalibur, Volt, Ember, Frost",
+          badge: "Sternenkarten-Bosse",
+          desc: "Rhino: Jackal (Venus) • Mag: The Sergeant (Phobos) • Excalibur: Lech Kril (Mars) • Ember: Sargas Ruk (Saturn) • Frost: Kril & Vor (Ceres) • Volt: Tenno Lab (Dojo)."
+        }
+      ];
+
+      // =========================================================================
+      // STARTER META-BUILDS
+      // =========================================================================
+      const STARTER_BUILDS = [
+        {
+          id: "meta-1",
+          title: "Steel Path Spore & Toxic Lash Nuke",
+          category: "Warframe",
+          item: "Saryn Prime",
+          playstyle: "Steel Path",
+          forma: "4x Forma | Helminth: Gloom / Roar",
+          shards: "Arcane Energize + Molt Augmented | 2x Emerald (+2 Corrosive Stacks)",
+          mods: "Corrosive Projection, Primed Sure Footed, Stretch, Overextended, Augur Reach, Transient Fortitude, Primed Continuity, Venom Dose, Adaptation, Rolling Guard"
+        },
+        {
+          id: "meta-2",
+          title: "Ultimate Loot & Resource Farmer",
+          category: "Warframe",
+          item: "Nekros Prime",
+          playstyle: "Speed Farming",
+          forma: "3x Forma | Helminth: Petrify (Ore Gaze) / Gloom",
+          shards: "Arcane Blessing + Arcane Grace | 2x Amber Casting Speed",
+          mods: "Swift Momentum, Despoil, Shield of Shadows, Equilibrium, Health Conversion, Stretch, Overextended, Adaptation, Primed Continuity"
+        },
+        {
+          id: "meta-3",
+          title: "Pilfering Dome Defense & Farm",
+          category: "Warframe",
+          item: "Khora Prime",
+          playstyle: "Speed Farming",
+          forma: "4x Forma | Helminth: Dispensary / Spectrorage",
+          shards: "Arcane Energize + Arcane Fury | 3x Crimson Melee Crit Damage",
+          mods: "Steel Charge, Pilfering Strangledome, Accumulating Whipclaw, Overextended, Stretch, Equilibrium, Primed Continuity, Catalyzing Shields, Rolling Guard"
+        },
+        {
+          id: "meta-4",
+          title: "Incarnon Beam Room-Clearer",
+          category: "Primary",
+          item: "Torid (Incarnon Genesis)",
+          playstyle: "Nuke Build",
+          forma: "5x Forma | Evo: Final Fusillade + Commodore's Fortune",
+          shards: "Primary Merciless / Primary Frostbite",
+          mods: "Galvanized Chamber, Critical Delay, Vital Sense, Primed Firestorm, Hunter Munitions, Malignant Force, Rime Rounds, Vile Acceleration"
+        },
+        {
+          id: "meta-5",
+          title: "Endgame Viral-Heat Primer & DPS",
+          category: "Secondary",
+          item: "Laetum / Epitaph Prime",
+          playstyle: "Steel Path",
+          forma: "4x Forma | Secondary Encumber / Cascadia Flare",
+          shards: "Cascadia Flare / Secondary Fortifier",
+          mods: "Galvanized Diffusion, Galvanized Shot, Lethal Torrent, Primed Target Cracker, Primed Pistol Gambit, Scorch, Frostbite, Pistol Pestilence"
+        },
+        {
+          id: "meta-6",
+          title: "Melee Influence Electric Nuke",
+          category: "Melee",
+          item: "Glaive Prime / Xoris / Dual Ichor Incarnon",
+          playstyle: "Nuke Build",
+          forma: "3x Forma | Melee Influence (Rank 5)",
+          shards: "Melee Influence | Tennokai: Discipline's Merit",
+          mods: "Condition Overload, Blood Rush, Weeping Wounds, Organ Shatter, Galvanized Steel, Voltaic Strike, Shocking Touch, Berserker Fury"
+        }
+      ];
+
+      const SYNDICATES_LIST = [
+        "Steel Meridian",
+        "Arbiters of Hexis",
+        "Cephalon Suda",
+        "The Perrin Sequence",
+        "Red Veil",
+        "New Loka",
+        "Ostron / Quills (Cetus)",
+        "Solaris United / Vox (Fortuna)",
+        "Entrati / Necraloid (Deimos)",
+        "The Holdfasts (Zariman)",
+        "Cavia (Sanctum Anatomica)",
+        "The Hex (1999)"
+      ];
+
+      // =========================================================================
+      // STATE MANAGEMENT
+      // =========================================================================
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            return {
+              lang: p.lang || "DE",
+              platform: p.platform || "pc",
+              activeTab: p.activeTab || "live",
+              builds: Array.isArray(p.builds) && p.builds.length ? p.builds : [...STARTER_BUILDS],
+              relics: Array.isArray(p.relics) ? p.relics : [],
+              dailies: p.dailies && typeof p.dailies === "object" ? p.dailies : {},
+              goals: Array.isArray(p.goals) ? p.goals : [],
+              market: Array.isArray(p.market) ? p.market : [],
+              mrCurrent: Number.isFinite(p.mrCurrent) ? p.mrCurrent : 16,
+              mrTarget: Number.isFinite(p.mrTarget) ? p.mrTarget : 30,
+              spPercent: Number.isFinite(p.spPercent) ? p.spPercent : 45,
+              syndicates: p.syndicates && typeof p.syndicates === "object" ? p.syndicates : {}
+            };
+          }
+        } catch (e) {
+          console.warn("Load fallback:", e);
+        }
+        return {
+          lang: "DE",
+          platform: "pc",
+          activeTab: "live",
+          builds: [...STARTER_BUILDS],
+          relics: [
+            { id: "r-1", era: "Axi", code: "G12 — Gauss Prime Systems", rarity: "Rare (100 Ducats)", status: "Farmen", note: "Apollo (Lua) Rotation B/C" },
+            { id: "r-2", era: "Neo", code: "S18 — Sevagoth Prime Chassis", rarity: "Rare (100 Ducats)", status: "Im Inventar", note: "Bereit für 4er Radshare" }
+          ],
+          dailies: {},
+          goals: [
+            { id: "g-1", category: "Incarnon", text: "Torid Incarnon Genesis Adapter installieren", done: false },
+            { id: "g-2", category: "Warframe", text: "Wisp Prime & Protea Prime meistern", done: false }
+          ],
+          market: [],
+          mrCurrent: 16,
+          mrTarget: 30,
+          spPercent: 45,
+          syndicates: {
+            "Steel Meridian": "Rank 5",
+            "Arbiters of Hexis": "Rank 5",
+            "The Holdfasts (Zariman)": "Rank 5",
+            "Cavia (Sanctum Anatomica)": "Rank 5"
+          }
+        };
       }
-    };
 
-    const FARM_GUIDE = [
-      { item: "Orokin Cell", spots: "Ceres (Gabbro / Seimeni), Saturn (Helene / Terrorem), Deimos", tips: "Nekros / Khora / Hydroid + Resource Booster; Squad für bessere Drop-Effizienz." },
-      { item: "Argon Crystal", spots: "Void (Teshub / Mot / Ukko)", tips: "Zerfällt nach 24h – immer nur bei akutem Bedarf farmen; Container mit AoE öffnen." },
-      { item: "Kuva", spots: "Kuva Siphon / Kuva Flood, Requiem-Fissures, Steel Path", tips: "Auf Requiem-Relikte und Steel-Path-Rotationen achten." },
-      { item: "Endo", spots: "Arbitrations, Rathuum (Sedna - Vodyanoi), Railjack / Zariman", tips: "Mod-Duplikate in Endo umwandeln und Ayatan-Skulpturen bestücken." }
-    ];
+      let state = loadState();
+      let worldstateData = null;
+      let lastUpdated = null;
+      let fetchError = "";
+      let countdown = 60;
+      let activeFarmCategory = "ALL";
 
-    const DB_ROWS = [
-      { area: "Endgame", name: "Steel Path", note: "Höhere Gegnerlevel, doppelte Ressourcen/Steel Essence, Incursions" },
-      { area: "Endgame", name: "Arbitrations", note: "Endlos-Modi mit Revive-Mechanik, Endo & Vitus Essence" },
-      { area: "Endgame", name: "Archon Hunts", note: "Wöchentliche 3-Missionen-Reihe mit Archon Shards" },
-      { area: "Endgame", name: "Duviri / Circuit", note: "Incarnon-Genesis-Adapter & Warframe/Waffen-Rotationen" },
-      { area: "Guides", name: "Eidolons & Bosses", note: "Schwächen, Operator/Amp-Fokus und Squad-Rollen" }
-    ];
-
-    const defaultState = () => ({
-      lang: "DE",
-      platform: "pc",
-      builds: [],
-      relics: [],
-      goals: [],
-      market: [],
-      checks: {}
-    });
-
-    let state = loadState();
-    let liveData = null;
-    let lastUpdatedAt = null;
-    let lastError = "";
-    let countdown = 60;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
-      } catch {
-        return defaultState();
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function getEntries(val) {
-      if (!val) return [];
-      return Array.isArray(val) ? val : [val];
-    }
-
-    function itemTitle(item) {
-      return item?.node || item?.mission?.node || item?.location || item?.name || item?.faction || item?.boss || "Activity";
-    }
-
-    function itemDetail(item) {
-      if (item?.missionType || item?.type) {
-        const tier = item?.tier ? `${item.tier} • ` : "";
-        return `${tier}${item.missionType || item.type}${item?.enemy ? " vs " + item.enemy : ""}`;
-      }
-      if (Array.isArray(item?.missions) && item.missions.length) {
-        return item.missions.map(m => m.node || m.type).filter(Boolean).join(" | ");
-      }
-      return item?.description || item?.tooltip || item?.active || "";
-    }
-
-    function itemExpiry(item) {
-      const raw = item?.expiry || item?.endDate || item?.expires || item?.expiresAt;
-      if (!raw) return "";
-      const d = new Date(raw);
-      if (Number.isNaN(d.getTime())) return "";
-      return d.toLocaleString(state.lang === "DE" ? "de-DE" : "en-US");
-    }
-
-    function renderLive() {
-      const t = I18N[state.lang];
-      const statusEl = document.getElementById("conn-status");
-      const lastEl = document.getElementById("last-update");
-      const grid = document.getElementById("live-grid");
-
-      if (lastError) {
-        statusEl.className = "badge-err";
-        statusEl.textContent = `${t.errPrefix} ${lastError}`;
-      } else {
-        statusEl.className = "badge-ok";
-        statusEl.textContent = t.live;
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn("Save error:", e);
+        }
+        updateSidebarStats();
       }
 
-      lastEl.textContent = lastUpdatedAt
-        ? `${t.lastUpdate}: ${lastUpdatedAt.toLocaleTimeString(state.lang === "DE" ? "de-DE" : "en-US")}`
-        : t.loading;
+      function escapeHtml(str) {
+        return String(str ?? "").replace(/[&<>"']/g, (ch) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[ch]));
+      }
 
-      const entriesMap = Object.entries(t.sections);
-      grid.innerHTML = entriesMap.map(([key, label]) => {
-        const list = getEntries(liveData?.[key]).slice(0, 6);
-        const bodyHtml = !list.length
-          ? `<p class="muted">${liveData ? t.empty : t.loading}</p>`
-          : list.map(entry => {
-              const exp = itemExpiry(entry);
-              return `
-                <div class="item">
-                  <strong>${escapeHtml(String(itemTitle(entry)))}</strong>
-                  <div class="muted">${escapeHtml(String(itemDetail(entry)))}</div>
-                  ${exp ? `<span class="expiry">${escapeHtml(exp)}</span>` : ""}
+      function showToast(msg) {
+        const banner = document.getElementById("toast-banner");
+        document.getElementById("toast-message").textContent = msg;
+        banner.classList.remove("hidden");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => banner.classList.add("hidden"), 4000);
+      }
+
+      window.hideToast = function () {
+        document.getElementById("toast-banner").classList.add("hidden");
+      };
+
+      // =========================================================================
+      // NAVIGATION & I18N
+      // =========================================================================
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        saveState();
+        document.querySelectorAll(".nav-item").forEach((btn) => {
+          const isActive = btn.dataset.tab === tabName;
+          btn.classList.toggle("active", isActive);
+          btn.classList.toggle("bg-[#141f33]", isActive);
+          btn.classList.toggle("text-white", isActive);
+          btn.classList.toggle("border", isActive);
+          btn.classList.toggle("border-sky-400/40", isActive);
+          btn.classList.toggle("text-slate-400", !isActive);
+        });
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("hidden", panel.id !== `panel-${tabName}`);
+        });
+      }
+
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      function applyLanguage() {
+        const t = TRANSLATIONS[state.lang];
+        document.documentElement.lang = state.lang.toLowerCase();
+
+        const deBtn = document.getElementById("btn-lang-de");
+        const enBtn = document.getElementById("btn-lang-en");
+        if (state.lang === "DE") {
+          deBtn.className = "px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-500 text-slate-950 transition";
+          enBtn.className = "px-3 py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition";
+        } else {
+          enBtn.className = "px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-500 text-slate-950 transition";
+          deBtn.className = "px-3 py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition";
+        }
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (t[key]) el.textContent = t[key];
+        });
+
+        renderLiveDashboard();
+        renderDailies();
+        updateSidebarStats();
+      }
+
+      document.getElementById("btn-lang-de").addEventListener("click", () => {
+        state.lang = "DE";
+        saveState();
+        applyLanguage();
+      });
+
+      document.getElementById("btn-lang-en").addEventListener("click", () => {
+        state.lang = "EN";
+        saveState();
+        applyLanguage();
+      });
+
+      const platformSelect = document.getElementById("platform-select");
+      platformSelect.value = state.platform;
+      platformSelect.addEventListener("change", () => {
+        state.platform = platformSelect.value;
+        saveState();
+        fetchLiveWorldstate();
+      });
+
+      // =========================================================================
+      // 1. LIVE WORLDSTATE API
+      // =========================================================================
+      function normalizeArray(val) {
+        if (!val) return [];
+        return Array.isArray(val) ? val : [val];
+      }
+
+      function formatRemaining(expiryStr) {
+        if (!expiryStr) return "";
+        const end = new Date(expiryStr);
+        if (Number.isNaN(end.getTime())) return "";
+        const diffMs = end.getTime() - Date.now();
+        if (diffMs <= 0) return state.lang === "DE" ? "Abgelaufen" : "Expired";
+        const mins = Math.floor(diffMs / 60000);
+        const hrs = Math.floor(mins / 60);
+        const days = Math.floor(hrs / 24);
+        if (days > 0) return `${days}d ${hrs % 24}h`;
+        if (hrs > 0) return `${hrs}h ${mins % 60}m`;
+        return `${mins}m`;
+      }
+
+      function extractEntryTitle(key, item) {
+        if (key === "voidTrader") return item.character || "Baro Ki'Teer";
+        if (key === "sortie" || key === "archonHunt") return `${item.boss || "Boss"} (${item.faction || "Faction"})`;
+        return item.node || item.mission?.node || item.location || item.description || item.title || item.faction || "Activity";
+      }
+
+      function extractEntryDetails(key, item) {
+        if (key === "fissures") {
+          return `${item.tier || ""} • ${item.missionType || ""} (${item.enemy || ""})${item.isStorm ? " • Railjack" : ""}${item.isHard ? " • Steel Path" : ""}`;
+        }
+        if (key === "invasions") {
+          const atk = item.attacker?.reward?.asString || item.attackerReward?.asString || "";
+          const def = item.defender?.reward?.asString || item.defenderReward?.asString || "";
+          return `${item.desc || ""} ${atk || def ? `— [${atk || "—"} vs ${def || "—"}]` : ""}`;
+        }
+        if (key === "sortie" && Array.isArray(item.variants)) {
+          return item.variants.map((v, i) => `${i + 1}. ${v.missionType} (${v.modifier})`).join(" | ");
+        }
+        if (key === "archonHunt" && Array.isArray(item.missions)) {
+          return item.missions.map((m, i) => `${i + 1}. ${m.type} @ ${m.node}`).join(" | ");
+        }
+        if (key === "voidTrader") {
+          const count = Array.isArray(item.inventory) ? item.inventory.length : 0;
+          return `${item.location || "Relay"} • ${item.active ? `${count} Items verfügbar` : "Unterwegs zum Relay"}`;
+        }
+        if (key === "nightwave" && Array.isArray(item.activeChallenges)) {
+          return item.activeChallenges.slice(0, 3).map((c) => `${c.title} (+${c.reputation})`).join(" • ");
+        }
+        if (key === "steelPath" && item.currentReward) {
+          return `Teshin Weekly: ${item.currentReward.name} (${item.currentReward.cost} Steel Essence)`;
+        }
+        if (key === "arbitration") {
+          return `${item.type || ""} • ${item.enemy || ""}`;
+        }
+        return item.tooltip || item.mission?.type || item.reward?.asString || "";
+      }
+
+      function renderLiveDashboard() {
+        const t = TRANSLATIONS[state.lang];
+        const badge = document.getElementById("live-status-badge");
+        const statusText = document.getElementById("live-status-text");
+        const lastText = document.getElementById("last-update-text");
+        const grid = document.getElementById("live-cards-grid");
+        const filter = (document.getElementById("live-filter-input").value || "").trim().toLowerCase();
+
+        if (fetchError) {
+          badge.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30";
+          statusText.textContent = `${t.liveError}: ${fetchError}`;
+        } else {
+          badge.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
+          statusText.textContent = `${t.liveConnected} (${state.platform.toUpperCase()})`;
+        }
+
+        lastText.textContent = lastUpdated
+          ? `${t.lastUpdate}: ${lastUpdated.toLocaleTimeString(state.lang === "DE" ? "de-DE" : "en-US")}`
+          : t.loading;
+
+        grid.innerHTML = Object.entries(t.sections).map(([key, title]) => {
+          let entries = normalizeArray(worldstateData?.[key]);
+          if (filter) {
+            entries = entries.filter((item) => {
+              const hay = `${title} ${extractEntryTitle(key, item)} ${extractEntryDetails(key, item)}`.toLowerCase();
+              return hay.includes(filter);
+            });
+          }
+          const visible = entries.slice(0, 6);
+
+          const bodyHtml = !visible.length
+            ? `<p class="text-xs text-slate-500 py-2">${worldstateData ? t.noData : t.loading}</p>`
+            : visible.map((item) => {
+                const heading = extractEntryTitle(key, item);
+                const details = extractEntryDetails(key, item);
+                const rem = formatRemaining(item.expiry || item.endDate || item.activation);
+                return `
+                  <div class="py-2.5 border-t border-[#22334e]/70 first:border-t-0 first:pt-0">
+                    <div class="flex items-start justify-between gap-2">
+                      <span class="text-sm font-semibold text-slate-100">${escapeHtml(heading)}</span>
+                      ${rem ? `<span class="shrink-0 text-[11px] font-mono px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">${escapeHtml(rem)}</span>` : ""}
+                    </div>
+                    ${details ? `<p class="text-xs text-slate-400 mt-1 leading-relaxed">${escapeHtml(details)}</p>` : ""}
+                  </div>
+                `;
+              }).join("");
+
+          return `
+            <article class="rounded-2xl bg-[#0e1624] border border-[#22334e] hover:border-sky-400/40 p-4 flex flex-col justify-between transition shadow-md">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-display text-sm font-bold tracking-wide text-sky-400 uppercase">${escapeHtml(title)}</h3>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#141f33] text-slate-400">${entries.length}</span>
                 </div>
-              `;
-            }).join("");
-
-        return `<article class="card"><h3>${escapeHtml(label)}</h3>${bodyHtml}</article>`;
-      }).join("");
-    }
-
-    async function fetchWorldstate() {
-      try {
-        const res = await fetch(`${API_BASE}/${state.platform}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        liveData = await res.json();
-        lastUpdatedAt = new Date();
-        lastError = "";
-        countdown = 60;
-      } catch (err) {
-        lastError = err?.message || "Network error";
+                <div>${bodyHtml}</div>
+              </div>
+            </article>
+          `;
+        }).join("");
       }
-      renderLive();
-    }
 
-    function renderFarmFinder() {
-      const q = (document.getElementById("farm-search").value || "").trim().toLowerCase();
-      const matches = FARM_GUIDE.filter(x =>
-        !q || x.item.toLowerCase().includes(q) || x.spots.toLowerCase().includes(q) || x.tips.toLowerCase().includes(q)
-      );
-      document.getElementById("farm-results").innerHTML = matches.map(m => `
-        <div class="item">
-          <strong>${escapeHtml(m.item)}</strong>
-          <div class="muted">Ziele: ${escapeHtml(m.spots)}</div>
-          <div class="muted">${escapeHtml(m.tips)}</div>
-        </div>
-      `).join("");
-    }
-
-    function calcFarming() {
-      const p = Math.min(100, Math.max(0.1, Number(document.getElementById("drop-chance").value) || 1)) / 100;
-      const dropsNeeded = Math.max(1, Number(document.getElementById("target-drops").value) || 1);
-      const perRun = Math.max(0.1, Number(document.getElementById("drops-per-run").value) || 1);
-      const expectedRolls = dropsNeeded / p;
-      const estRuns = Math.ceil(expectedRolls / perRun);
-      document.getElementById("farm-calc-out").innerHTML = `
-        <strong>Geschätzte Runs: ~${estRuns}</strong>
-        <div class="muted">Erwartete erfolgreiche Rolls: ${expectedRolls.toFixed(1)} bei ${(p * 100).toFixed(1)}% Chance.</div>
-      `;
-    }
-
-    function renderBuilds() {
-      const box = document.getElementById("build-list");
-      if (!state.builds.length) {
-        box.innerHTML = `<p class="muted">Noch keine Builds gespeichert.</p>`;
-        return;
+      async function fetchLiveWorldstate() {
+        const icon = document.getElementById("refresh-icon");
+        icon.classList.add("animate-spin");
+        try {
+          const response = await fetch(`${API_BASE}/${state.platform}`, { cache: "no-store" });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          worldstateData = await response.json();
+          lastUpdated = new Date();
+          fetchError = "";
+          countdown = 60;
+        } catch (err) {
+          fetchError = err?.message || "Network error";
+        } finally {
+          icon.classList.remove("animate-spin");
+          renderLiveDashboard();
+        }
       }
-      box.innerHTML = state.builds.map((b, idx) => `
-        <div class="item">
-          <strong>${escapeHtml(b.name)}</strong> <span class="muted">[${escapeHtml(b.cat)} • ${escapeHtml(b.item || "-")}]</span>
-          ${b.shards ? `<div class="expiry">${escapeHtml(b.shards)}</div>` : ""}
-          <pre style="white-space:pre-wrap; margin:6px 0; font-family:inherit; color:var(--muted);">${escapeHtml(b.mods)}</pre>
-          <button onclick="deleteBuild(${idx})">Löschen</button>
-        </div>
-      `).join("");
-    }
 
-    window.deleteBuild = (idx) => {
-      state.builds.splice(idx, 1);
-      saveState();
-      renderBuilds();
-    };
+      document.getElementById("refresh-btn").addEventListener("click", fetchLiveWorldstate);
+      document.getElementById("live-filter-input").addEventListener("input", renderLiveDashboard);
 
-    function renderRelics() {
-      const tbody = document.getElementById("relic-tbody");
-      tbody.innerHTML = state.relics.map((r, idx) => `
-        <tr>
-          <td>${escapeHtml(r.name)}</td>
-          <td>${escapeHtml(r.status)}</td>
-          <td><button onclick="deleteRelic(${idx})">Entfernen</button></td>
-        </tr>
-      `).join("");
-    }
+      // =========================================================================
+      // 2. FARM-FINDER & RUN-RECHNER
+      // =========================================================================
+      document.querySelectorAll(".farm-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          activeFarmCategory = pill.dataset.cat;
+          document.querySelectorAll(".farm-pill").forEach((p) => {
+            const active = p === pill;
+            p.className = active
+              ? "farm-pill active px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition"
+              : "farm-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#141f33] text-slate-300 border border-[#22334e] hover:border-amber-400/50 transition";
+          });
+          renderFarmFinder();
+        });
+      });
 
-    window.deleteRelic = (idx) => {
-      state.relics.splice(idx, 1);
-      saveState();
-      renderRelics();
-    };
+      const farmSearchInput = document.getElementById("farm-search-input");
+      const farmClearBtn = document.getElementById("farm-clear-search");
 
-    function renderDatabase() {
-      const q = (document.getElementById("db-filter").value || "").trim().toLowerCase();
-      const rows = DB_ROWS.filter(r =>
-        !q || r.area.toLowerCase().includes(q) || r.name.toLowerCase().includes(q) || r.note.toLowerCase().includes(q)
-      );
-      document.getElementById("db-tbody").innerHTML = rows.map(r => `
-        <tr>
-          <td>${escapeHtml(r.area)}</td>
-          <td><strong>${escapeHtml(r.name)}</strong></td>
-          <td class="muted">${escapeHtml(r.note)}</td>
-        </tr>
-      `).join("");
-    }
+      farmSearchInput.addEventListener("input", () => {
+        farmClearBtn.classList.toggle("hidden", !farmSearchInput.value.trim());
+        renderFarmFinder();
+      });
 
-    function renderTracker() {
-      const list = I18N[state.lang].checklist;
-      document.getElementById("checklist-box").innerHTML = list.map(label => {
-        const checked = Boolean(state.checks[label]);
-        return `
-          <label class="item" style="display:flex; gap:10px; align-items:center; cursor:pointer;">
-            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleCheck('${escapeAttr(label)}', this.checked)" />
-            <span style="${checked ? "text-decoration:line-through; color:var(--muted);" : ""}">${escapeHtml(label)}</span>
-          </label>
-        `;
-      }).join("");
+      farmClearBtn.addEventListener("click", () => {
+        farmSearchInput.value = "";
+        farmClearBtn.classList.add("hidden");
+        renderFarmFinder();
+      });
 
-      const gBox = document.getElementById("goal-list");
-      gBox.innerHTML = !state.goals.length
-        ? `<p class="muted">Keine persönlichen Ziele eingetragen.</p>`
-        : state.goals.map((g, idx) => `
-            <div class="item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <span>${escapeHtml(g)}</span>
-              <button onclick="deleteGoal(${idx})">✕</button>
+      function renderFarmFinder() {
+        const q = (farmSearchInput.value || "").trim().toLowerCase();
+        const container = document.getElementById("farm-results-list");
+        const countBadge = document.getElementById("farm-count-badge");
+
+        const filtered = FARM_DATABASE.filter((entry) => {
+          const matchesCat = activeFarmCategory === "ALL" || entry.category === activeFarmCategory;
+          const hay = `${entry.name} ${entry.category} ${entry.locations} ${entry.frames} ${entry.tips}`.toLowerCase();
+          return matchesCat && (!q || hay.includes(q));
+        });
+
+        countBadge.textContent = `${filtered.length} / ${FARM_DATABASE.length}`;
+
+        if (!filtered.length) {
+          container.innerHTML = `
+            <div class="col-span-full rounded-xl bg-[#141f33] border border-amber-500/30 p-5 text-center space-y-2">
+              <div class="text-sm font-bold text-amber-300">Keine Ressource für „${escapeHtml(farmSearchInput.value)}“ gefunden</div>
+              <p class="text-xs text-slate-400">Versuche z. B. Morphide / Morphics, Orokin-Zelle, Argon, Tellurium, Oxium, Kryotik, Endo, Kuva oder Pathos-Klammern.</p>
             </div>
-          `).join("");
-    }
+          `;
+          return;
+        }
 
-    window.toggleCheck = (label, checked) => {
-      state.checks[label] = checked;
-      saveState();
-      renderTracker();
-    };
+        container.innerHTML = filtered.map((item, idx) => `
+          <div class="rounded-xl bg-[#141f33] border border-[#22334e] hover:border-amber-400/40 p-4 flex flex-col justify-between gap-2.5 transition">
+            <div class="space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-bold text-white text-sm">${escapeHtml(item.name)}</h3>
+                <span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">${escapeHtml(item.category)}</span>
+              </div>
+              <div class="text-xs text-sky-300"><strong>Orte:</strong> ${escapeHtml(item.locations)}</div>
+              <div class="text-xs text-slate-300"><strong>Frames:</strong> ${escapeHtml(item.frames)}</div>
+              <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(item.tips)}</p>
+            </div>
+            <div class="pt-1 flex justify-end">
+              <button type="button" onclick="loadFarmIntoCalc(${idx})" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-[#0e1624] hover:bg-sky-500 hover:text-slate-950 text-sky-300 border border-sky-400/30 transition">
+                In Rechner laden →
+              </button>
+            </div>
+          </div>
+        `).join("");
 
-    window.deleteGoal = (idx) => {
-      state.goals.splice(idx, 1);
-      saveState();
-      renderTracker();
-    };
+        window.__visibleFarmItems = filtered;
+      }
 
-    function renderMarket() {
-      const tbody = document.getElementById("mkt-tbody");
-      let total = 0;
-      tbody.innerHTML = state.market.map((m, idx) => {
-        const sum = m.price * m.qty;
-        total += sum;
-        return `
-          <tr>
-            <td>${escapeHtml(m.item)}</td>
-            <td>${m.qty}</td>
-            <td>${m.price} Pl</td>
-            <td><strong>${sum} Pl</strong></td>
-            <td><button onclick="deleteMarket(${idx})">✕</button></td>
-          </tr>
+      window.loadFarmIntoCalc = function (idx) {
+        const item = window.__visibleFarmItems?.[idx];
+        if (!item) return;
+        document.getElementById("calc-selected-label").textContent = `Ziel: ${item.name}`;
+        document.getElementById("calc-drop-chance").value = item.chance;
+        document.getElementById("calc-drops-run").value = item.perRun;
+        document.getElementById("calc-minutes-run").value = item.mins;
+        calculateFarmRuns();
+        showToast(`${item.name} in den Run-Rechner geladen!`);
+      };
+
+      function calculateFarmRuns() {
+        const chance = Math.min(100, Math.max(0.01, Number(document.getElementById("calc-drop-chance").value) || 1)) / 100;
+        const target = Math.max(1, Number(document.getElementById("calc-target-qty").value) || 1);
+        const booster = document.getElementById("calc-booster").checked ? 2 : 1;
+        const perRun = Math.max(0.1, Number(document.getElementById("calc-drops-run").value) || 1) * booster;
+        const mins = Math.max(0.5, Number(document.getElementById("calc-minutes-run").value) || 5);
+
+        const expectedRolls = target / chance;
+        const estRuns = Math.ceil(expectedRolls / perRun);
+        const estMinutes = Math.round(estRuns * mins);
+        const nearGuaranteedSingle = chance >= 1 ? 1 : Math.ceil(Math.log(0.1) / Math.log(1 - chance));
+
+        document.getElementById("farm-calc-result").innerHTML = `
+          <div class="flex justify-between items-center">
+            <span class="text-slate-400 text-xs">Geschätzte Runs (Ø):</span>
+            <span class="text-lg font-display font-bold text-amber-400">~${estRuns} Runs</span>
+          </div>
+          <div class="flex justify-between items-center text-xs">
+            <span class="text-slate-400">Erwartete Rolls gesamt:</span>
+            <span class="text-slate-200 font-semibold">${expectedRolls.toFixed(1)} Rolls</span>
+          </div>
+          <div class="flex justify-between items-center text-xs">
+            <span class="text-slate-400">Geschätzter Zeitaufwand:</span>
+            <span class="text-sky-300 font-semibold">~${estMinutes} Min. (${(estMinutes / 60).toFixed(1)} Std.)</span>
+          </div>
+          <div class="text-[11px] text-slate-400 pt-1 border-t border-[#22334e]">
+            90%-Wahrscheinlichkeit für mind. 1 Drop nach ~${nearGuaranteedSingle} Rolls${booster > 1 ? " (inkl. 2x Booster)" : ""}.
+          </div>
         `;
-      }).join("");
-      document.getElementById("mkt-total").textContent = `Gesamtwert: ${total} Platinum`;
-    }
+      }
 
-    window.deleteMarket = (idx) => {
-      state.market.splice(idx, 1);
-      saveState();
-      renderMarket();
-    };
+      document.getElementById("btn-run-calc").addEventListener("click", calculateFarmRuns);
+      document.getElementById("calc-booster").addEventListener("change", calculateFarmRuns);
 
-    function applyLanguageUi() {
-      const t = I18N[state.lang];
-      document.documentElement.lang = state.lang.toLowerCase();
-      document.getElementById("refresh-btn").textContent = t.refresh;
-      document.getElementById("next-refresh").textContent = `${t.nextRefresh} ${countdown}s`;
-      renderLive();
-      renderTracker();
-    }
+      // =========================================================================
+      // 3. BUILD-EDITOR
+      // =========================================================================
+      function renderBuilds() {
+        const q = (document.getElementById("build-search").value || "").trim().toLowerCase();
+        const catFilter = document.getElementById("build-filter-cat").value;
+        const styleFilter = document.getElementById("build-filter-style").value;
+        const grid = document.getElementById("builds-grid");
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, c => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
-    }
+        const filtered = state.builds.filter((b) => {
+          const matchesCat = catFilter === "ALL" || b.category === catFilter;
+          const matchesStyle = styleFilter === "ALL" || b.playstyle === styleFilter;
+          const hay = `${b.title} ${b.category} ${b.item} ${b.playstyle} ${b.mods} ${b.shards}`.toLowerCase();
+          return matchesCat && matchesStyle && (!q || hay.includes(q));
+        });
 
-    function escapeAttr(str) {
-      return str.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-    }
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="col-span-full rounded-2xl bg-[#0e1624] border border-[#22334e] p-6 text-center text-sm text-slate-400">Keine passenden Builds gefunden.</div>`;
+          return;
+        }
 
-    // Navigation
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+        grid.innerHTML = filtered.map((b) => `
+          <article class="rounded-2xl bg-[#0e1624] border border-[#22334e] hover:border-sky-400/40 p-4 flex flex-col justify-between gap-3 transition">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">${escapeHtml(b.category)} • ${escapeHtml(b.item || "Custom")}</span>
+                  <h3 class="font-bold text-base text-white">${escapeHtml(b.title)}</h3>
+                </div>
+                <span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">${escapeHtml(b.playstyle)}</span>
+              </div>
+              ${b.forma ? `<div class="text-xs text-slate-300"><strong>Forma & Helminth:</strong> ${escapeHtml(b.forma)}</div>` : ""}
+              ${b.shards ? `<div class="text-xs text-sky-300"><strong>Arcanes & Shards:</strong> ${escapeHtml(b.shards)}</div>` : ""}
+              <div class="rounded-xl bg-[#141f33] p-3 text-xs text-slate-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(b.mods)}</div>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" onclick="copyBuildText('${escapeHtml(b.id)}')" class="text-xs px-3 py-1.5 rounded-lg bg-[#141f33] hover:bg-slate-800 text-sky-300 border border-[#22334e] transition">
+                Kopieren
+              </button>
+              <button type="button" onclick="deleteBuild('${escapeHtml(b.id)}')" class="text-xs px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
+                Löschen
+              </button>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      window.copyBuildText = function (id) {
+        const b = state.builds.find((x) => x.id === id);
+        if (!b) return;
+        const text = `${b.title} [${b.item}] (${b.playstyle})\nForma: ${b.forma}\nArcanes/Shards: ${b.shards}\nMods: ${b.mods}`;
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        showToast("Build in Zwischenablage kopiert!");
+      };
+
+      document.getElementById("btn-save-build").addEventListener("click", () => {
+        const title = document.getElementById("build-title").value.trim();
+        if (!title) {
+          showToast(state.lang === "DE" ? "Bitte gib einen Build-Titel ein." : "Please enter a build title.");
+          return;
+        }
+        state.builds.unshift({
+          id: "b-" + Date.now(),
+          title,
+          category: document.getElementById("build-category").value,
+          item: document.getElementById("build-item").value.trim(),
+          playstyle: document.getElementById("build-playstyle").value,
+          forma: document.getElementById("build-forma").value.trim(),
+          shards: document.getElementById("build-shards").value.trim(),
+          mods: document.getElementById("build-mods").value.trim()
+        });
+        saveState();
+        renderBuilds();
+        ["build-title", "build-item", "build-forma", "build-shards", "build-mods"].forEach((id) => {
+          document.getElementById(id).value = "";
+        });
+        showToast(state.lang === "DE" ? "Build gespeichert!" : "Build saved!");
       });
-    });
 
-    // Header events
-    const langSelect = document.getElementById("lang-select");
-    const platSelect = document.getElementById("platform-select");
-    langSelect.value = state.lang;
-    platSelect.value = state.platform;
+      window.deleteBuild = function (id) {
+        state.builds = state.builds.filter((b) => b.id !== id);
+        saveState();
+        renderBuilds();
+      };
 
-    langSelect.addEventListener("change", () => {
-      state.lang = langSelect.value;
-      saveState();
-      applyLanguageUi();
-    });
+      document.getElementById("build-search").addEventListener("input", renderBuilds);
+      document.getElementById("build-filter-cat").addEventListener("change", renderBuilds);
+      document.getElementById("build-filter-style").addEventListener("change", renderBuilds);
 
-    platSelect.addEventListener("change", () => {
-      state.platform = platSelect.value;
-      saveState();
-      fetchWorldstate();
-    });
+      // =========================================================================
+      // 4. PRIME & RELIKT-OPTIMIZER
+      // =========================================================================
+      function renderRelics() {
+        const eraFilter = document.getElementById("relic-era-filter").value;
+        const tbody = document.getElementById("relic-table-body");
+        const filtered = state.relics.filter((r) => eraFilter === "ALL" || r.era === eraFilter);
 
-    document.getElementById("refresh-btn").addEventListener("click", fetchWorldstate);
-    document.getElementById("farm-search").addEventListener("input", renderFarmFinder);
-    document.getElementById("calc-farm-btn").addEventListener("click", calcFarming);
-    document.getElementById("db-filter").addEventListener("input", renderDatabase);
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-4 px-3 text-center text-slate-500 text-xs">Keine Relikte in dieser Auswahl.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = filtered.map((r) => `
+          <tr class="hover:bg-[#141f33]/50">
+            <td class="py-2.5 px-3 font-bold text-amber-400">${escapeHtml(r.era)}</td>
+            <td class="py-2.5 px-3 font-medium text-white">${escapeHtml(r.code)}</td>
+            <td class="py-2.5 px-3 text-xs text-sky-300">${escapeHtml(r.rarity || "Rare (100 Ducats)")}</td>
+            <td class="py-2.5 px-3">
+              <select onchange="updateRelicStatus('${escapeHtml(r.id)}', this.value)" class="bg-[#141f33] border border-[#22334e] rounded-lg px-2.5 py-1 text-xs text-slate-200">
+                ${["Farmen", "Im Inventar", "Erledigt", "Vaulted"].map((st) => `<option value="${st}" ${r.status === st ? "selected" : ""}>${st}</option>`).join("")}
+              </select>
+            </td>
+            <td class="py-2.5 px-3 text-xs text-slate-400">${escapeHtml(r.note || "—")}</td>
+            <td class="py-2.5 px-3 text-right">
+              <button type="button" onclick="deleteRelic('${escapeHtml(r.id)}')" class="text-xs px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300">✕</button>
+            </td>
+          </tr>
+        `).join("");
+      }
 
-    document.getElementById("save-build-btn").addEventListener("click", () => {
-      const name = document.getElementById("build-name").value.trim();
-      if (!name) return;
-      state.builds.unshift({
-        name,
-        cat: document.getElementById("build-cat").value,
-        item: document.getElementById("build-item").value.trim(),
-        shards: document.getElementById("build-shards").value.trim(),
-        mods: document.getElementById("build-mods").value.trim()
+      document.getElementById("relic-era-filter").addEventListener("change", renderRelics);
+
+      document.getElementById("btn-add-relic").addEventListener("click", () => {
+        const code = document.getElementById("relic-code").value.trim();
+        if (!code) return;
+        state.relics.unshift({
+          id: "r-" + Date.now(),
+          era: document.getElementById("relic-era").value,
+          code,
+          rarity: document.getElementById("relic-rarity").value,
+          status: document.getElementById("relic-status").value,
+          note: document.getElementById("relic-note").value.trim()
+        });
+        saveState();
+        renderRelics();
+        document.getElementById("relic-code").value = "";
+        document.getElementById("relic-note").value = "";
       });
-      saveState();
+
+      window.updateRelicStatus = function (id, newStatus) {
+        const found = state.relics.find((r) => r.id === id);
+        if (found) {
+          found.status = newStatus;
+          saveState();
+        }
+      };
+
+      window.deleteRelic = function (id) {
+        state.relics = state.relics.filter((r) => r.id !== id);
+        saveState();
+        renderRelics();
+      };
+
+      function updateRelicOptimizer() {
+        const ref = document.getElementById("opt-refinement").value;
+        const squad = Number(document.getElementById("opt-squad").value) || 1;
+        const rates = {
+          intact: { common: 0.2533, uncommon: 0.11, rare: 0.02 },
+          exceptional: { common: 0.2333, uncommon: 0.13, rare: 0.04 },
+          flawless: { common: 0.20, uncommon: 0.17, rare: 0.06 },
+          radiant: { common: 0.1667, uncommon: 0.20, rare: 0.10 }
+        }[ref];
+
+        const calcSquadChance = (p) => (1 - Math.pow(1 - p, squad)) * 100;
+        const rarePct = calcSquadChance(rates.rare).toFixed(1);
+        const uncomPct = calcSquadChance(rates.uncommon).toFixed(1);
+        const comPct = calcSquadChance(rates.common).toFixed(1);
+
+        document.getElementById("opt-refinement-output").innerHTML = `
+          <div class="flex justify-between items-center">
+            <span class="text-amber-300 font-bold">Rare Drop (100 Ducats):</span>
+            <span class="text-base font-display font-bold text-amber-400">${rarePct}%</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-sky-300 font-semibold">Uncommon Drop (45 Ducats):</span>
+            <span class="font-bold text-sky-300">${uncomPct}%</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-300">Common Drop (15 Ducats):</span>
+            <span class="font-semibold text-slate-300">${comPct}%</span>
+          </div>
+          <div class="text-[11px] text-slate-400 pt-2 border-t border-[#22334e]">
+            Empfehlung: Für Rare-Teile immer <strong>Radiant + 4er Radshare</strong> nutzen (${(1 - Math.pow(0.9, 4)) * 100}% -> 34.4% pro Run statt 10% Solo!).
+          </div>
+        `;
+      }
+
+      document.getElementById("opt-refinement").addEventListener("change", updateRelicOptimizer);
+      document.getElementById("opt-squad").addEventListener("change", updateRelicOptimizer);
+
+      // =========================================================================
+      // 5. REFERENZ-DATENBANK
+      // =========================================================================
+      function renderDatabase() {
+        const area = document.getElementById("db-area-filter").value;
+        const q = (document.getElementById("db-search").value || "").trim().toLowerCase();
+        const grid = document.getElementById("db-cards-grid");
+
+        const filtered = REFERENCE_DB.filter((item) => {
+          const matchesArea = area === "ALL" || item.area === area;
+          const hay = `${item.area} ${item.title} ${item.badge} ${item.desc}`.toLowerCase();
+          return matchesArea && (!q || hay.includes(q));
+        });
+
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="col-span-full rounded-xl bg-[#141f33] p-5 text-center text-sm text-slate-400">Keine Datenbank-Einträge gefunden.</div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map((item) => `
+          <div class="rounded-xl bg-[#141f33] border border-[#22334e] p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">${escapeHtml(item.area)}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(item.badge)}</span>
+            </div>
+            <h3 class="font-bold text-white text-sm">${escapeHtml(item.title)}</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(item.desc)}</p>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("db-area-filter").addEventListener("change", renderDatabase);
+      document.getElementById("db-search").addEventListener("input", renderDatabase);
+
+      // =========================================================================
+      // 6. FORTSCHRITT, MR, SYNDIKATE & DAILY CHECKLISTE
+      // =========================================================================
+      function renderMasteryAndSyndicates() {
+        const mrCur = document.getElementById("mr-current");
+        const mrTar = document.getElementById("mr-target");
+        const spPct = document.getElementById("sp-percent");
+
+        mrCur.value = state.mrCurrent;
+        mrTar.value = state.mrTarget;
+        spPct.value = state.spPercent;
+
+        const pct = Math.min(100, Math.max(0, Math.round((state.mrCurrent / Math.max(1, state.mrTarget)) * 100)));
+        document.getElementById("mr-progress-text").textContent = `${pct}% (Steel Path: ${state.spPercent}%)`;
+        document.getElementById("mr-progress-bar").style.width = `${pct}%`;
+
+        // Warframe Daily Standing Cap Formel: 16.000 + (MR * 500) | Focus Cap: 250.000 + (MR * 5.000)
+        const synCap = 16000 + state.mrCurrent * 500;
+        const focusCap = 250000 + state.mrCurrent * 5000;
+        document.getElementById("mr-daily-cap-text").textContent =
+          `Tägliches Cap: ${synCap.toLocaleString("de-DE")} Syndicate Standing | ${focusCap.toLocaleString("de-DE")} Focus`;
+
+        const synGrid = document.getElementById("syndicates-grid");
+        synGrid.innerHTML = SYNDICATES_LIST.map((syn) => {
+          const val = state.syndicates[syn] || "Rank 0";
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#141f33] border border-[#22334e] text-xs">
+              <span class="text-slate-200 font-medium truncate">${escapeHtml(syn)}</span>
+              <select onchange="updateSyndicateRank('${escapeHtml(syn)}', this.value)" class="bg-[#0e1624] border border-[#22334e] rounded-lg px-2 py-1 text-xs text-amber-300 font-semibold">
+                ${["Negativ", "Rank 0", "Rank 1", "Rank 2", "Rank 3", "Rank 4", "Rank 5 (Max)"].map((r) =>
+                  `<option value="${r}" ${val === r ? "selected" : ""}>${r}</option>`
+                ).join("")}
+              </select>
+            </div>
+          `;
+        }).join("");
+      }
+
+      window.updateSyndicateRank = function (syn, rank) {
+        state.syndicates[syn] = rank;
+        saveState();
+      };
+
+      ["mr-current", "mr-target", "sp-percent"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", () => {
+          state.mrCurrent = Math.max(0, Number(document.getElementById("mr-current").value) || 0);
+          state.mrTarget = Math.max(1, Number(document.getElementById("mr-target").value) || 30);
+          state.spPercent = Math.min(100, Math.max(0, Number(document.getElementById("sp-percent").value) || 0));
+          saveState();
+          renderMasteryAndSyndicates();
+        });
+      });
+
+      function renderDailies() {
+        const items = TRANSLATIONS[state.lang].dailies;
+        const container = document.getElementById("daily-checklist-container");
+
+        let doneCount = 0;
+        container.innerHTML = items.map((d) => {
+          const checked = Boolean(state.dailies[d.id]);
+          if (checked) doneCount++;
+          return `
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-[#141f33] border border-[#22334e] hover:border-emerald-400/40 cursor-pointer transition">
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleDaily('${d.id}', this.checked)" class="w-4 h-4 accent-emerald-400 rounded" />
+              <span class="text-sm ${checked ? "line-through text-slate-500" : "text-slate-200"}">${escapeHtml(d.label)}</span>
+            </label>
+          `;
+        }).join("");
+
+        const pct = Math.round((doneCount / items.length) * 100);
+        document.getElementById("daily-progress-label").textContent = `${doneCount}/${items.length} (${pct}%)`;
+        document.getElementById("daily-progress-bar").style.width = `${pct}%`;
+        updateSidebarStats();
+      }
+
+      window.toggleDaily = function (id, checked) {
+        state.dailies[id] = checked;
+        saveState();
+        renderDailies();
+      };
+
+      document.getElementById("btn-reset-dailies").addEventListener("click", () => {
+        state.dailies = {};
+        saveState();
+        renderDailies();
+      });
+
+      function renderGoals() {
+        const container = document.getElementById("goals-list-container");
+        if (!state.goals.length) {
+          container.innerHTML = `<p class="text-xs text-slate-500 py-2">Noch keine persönlichen Ziele eingetragen.</p>`;
+          return;
+        }
+        container.innerHTML = state.goals.map((g) => `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#141f33] border border-[#22334e]">
+            <label class="flex items-center gap-3 cursor-pointer flex-1">
+              <input type="checkbox" ${g.done ? "checked" : ""} onchange="toggleGoal('${escapeHtml(g.id)}', this.checked)" class="w-4 h-4 accent-sky-400 rounded" />
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">${escapeHtml(g.category)}</span>
+              <span class="text-sm ${g.done ? "line-through text-slate-500" : "text-slate-200"}">${escapeHtml(g.text)}</span>
+            </label>
+            <button type="button" onclick="deleteGoal('${escapeHtml(g.id)}')" class="text-xs px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300">✕</button>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("btn-add-goal").addEventListener("click", () => {
+        const text = document.getElementById("goal-input").value.trim();
+        if (!text) return;
+        state.goals.unshift({
+          id: "g-" + Date.now(),
+          category: document.getElementById("goal-category").value,
+          text,
+          done: false
+        });
+        saveState();
+        renderGoals();
+        document.getElementById("goal-input").value = "";
+      });
+
+      window.toggleGoal = function (id, done) {
+        const found = state.goals.find((g) => g.id === id);
+        if (found) {
+          found.done = done;
+          saveState();
+          renderGoals();
+        }
+      };
+
+      window.deleteGoal = function (id) {
+        state.goals = state.goals.filter((g) => g.id !== id);
+        saveState();
+        renderGoals();
+      };
+
+      // =========================================================================
+      // 7. MARKET & PLATINUM-RECHNER
+      // =========================================================================
+      function renderMarket() {
+        const tbody = document.getElementById("mkt-table-body");
+        let sellSum = 0;
+        let buySum = 0;
+        let totalPlatVolume = 0;
+
+        if (!state.market.length) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-4 px-3 text-center text-slate-500 text-xs">Noch keine Trades in der Liste.</td></tr>`;
+        } else {
+          tbody.innerHTML = state.market.map((m) => {
+            const total = m.price * m.qty;
+            totalPlatVolume += total;
+            if (m.type === "Verkauf") sellSum += total;
+            else buySum += total;
+            return `
+              <tr class="hover:bg-[#141f33]/50">
+                <td class="py-2.5 px-3">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded ${m.type === "Verkauf" ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}">${escapeHtml(m.type)}</span>
+                </td>
+                <td class="py-2.5 px-3 font-medium text-white">${escapeHtml(m.item)}</td>
+                <td class="py-2.5 px-3 text-slate-300">${m.qty}</td>
+                <td class="py-2.5 px-3 text-slate-300">${m.price} Pl</td>
+                <td class="py-2.5 px-3 font-bold text-amber-400">${total} Pl</td>
+                <td class="py-2.5 px-3 text-right">
+                  <button type="button" onclick="deleteMarketItem('${escapeHtml(m.id)}')" class="text-xs px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300">✕</button>
+                </td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        const net = sellSum - buySum;
+        const tradeTax = totalPlatVolume * 500;
+        document.getElementById("mkt-sum-sell").textContent = `${sellSum} Pl`;
+        document.getElementById("mkt-sum-buy").textContent = `${buySum} Pl`;
+        document.getElementById("mkt-sum-net").textContent = `${net >= 0 ? "+" : ""}${net} Pl`;
+        document.getElementById("mkt-trade-tax").textContent = `${tradeTax.toLocaleString("de-DE")} Cr`;
+      }
+
+      document.getElementById("btn-add-mkt").addEventListener("click", () => {
+        const item = document.getElementById("mkt-item-name").value.trim();
+        const price = Math.max(0, Number(document.getElementById("mkt-unit-price").value) || 0);
+        const qty = Math.max(1, Number(document.getElementById("mkt-qty").value) || 1);
+        if (!item) return;
+
+        state.market.unshift({
+          id: "m-" + Date.now(),
+          type: document.getElementById("mkt-type").value,
+          item,
+          price,
+          qty
+        });
+        saveState();
+        renderMarket();
+        document.getElementById("mkt-item-name").value = "";
+        document.getElementById("mkt-unit-price").value = "";
+        document.getElementById("mkt-qty").value = "1";
+      });
+
+      window.deleteMarketItem = function (id) {
+        state.market = state.market.filter((m) => m.id !== id);
+        saveState();
+        renderMarket();
+      };
+
+      document.getElementById("btn-clear-market").addEventListener("click", () => {
+        state.market = [];
+        saveState();
+        renderMarket();
+      });
+
+      document.getElementById("btn-copy-market").addEventListener("click", () => {
+        if (!state.market.length) return;
+        const wts = state.market.filter((m) => m.type === "Verkauf").map((m) => `[${m.item}] ${m.price}p`);
+        const wtb = state.market.filter((m) => m.type === "Kauf").map((m) => `[${m.item}] ${m.price}p`);
+        const out = [];
+        if (wts.length) out.push(`WTS ${wts.join(" ")}`);
+        if (wtb.length) out.push(`WTB ${wtb.join(" ")}`);
+        const temp = document.createElement("textarea");
+        temp.value = out.join(" | ");
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        showToast("Warframe Trade-Chat Zeile kopiert!");
+      });
+
+      // =========================================================================
+      // BACKUP EXPORT / IMPORT & SIDEBAR STATS
+      // =========================================================================
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "tenno-companion-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Backup-Datei heruntergeladen!");
+      });
+
+      document.getElementById("input-import-json").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result));
+            state = { ...state, ...imported };
+            saveState();
+            location.reload();
+          } catch {
+            showToast("Ungültige Backup-Datei.");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      function updateSidebarStats() {
+        document.getElementById("stat-mr-badge").textContent = `MR ${state.mrCurrent}`;
+        document.getElementById("stat-builds-count").textContent = state.builds.length;
+        document.getElementById("stat-relics-count").textContent = state.relics.filter((r) => r.status !== "Erledigt").length;
+        const totalDailies = TRANSLATIONS[state.lang].dailies.length;
+        const doneDailies = Object.values(state.dailies).filter(Boolean).length;
+        document.getElementById("stat-dailies-count").textContent = `${doneDailies}/${totalDailies}`;
+      }
+
+      // =========================================================================
+      // INIT & TIMERS
+      // =========================================================================
+      switchTab(state.activeTab);
+      renderFarmFinder();
+      calculateFarmRuns();
       renderBuilds();
-      document.getElementById("build-name").value = "";
-      document.getElementById("build-item").value = "";
-      document.getElementById("build-shards").value = "";
-      document.getElementById("build-mods").value = "";
-    });
-
-    document.getElementById("add-relic-btn").addEventListener("click", () => {
-      const name = document.getElementById("relic-name").value.trim();
-      if (!name) return;
-      state.relics.push({ name, status: document.getElementById("relic-status").value });
-      saveState();
       renderRelics();
-      document.getElementById("relic-name").value = "";
-    });
-
-    document.getElementById("add-goal-btn").addEventListener("click", () => {
-      const val = document.getElementById("goal-input").value.trim();
-      if (!val) return;
-      state.goals.push(val);
-      saveState();
-      renderTracker();
-      document.getElementById("goal-input").value = "";
-    });
-
-    document.getElementById("add-mkt-btn").addEventListener("click", () => {
-      const item = document.getElementById("mkt-item").value.trim();
-      const price = Math.max(0, Number(document.getElementById("mkt-price").value) || 0);
-      const qty = Math.max(1, Number(document.getElementById("mkt-qty").value) || 1);
-      if (!item) return;
-      state.market.push({ item, price, qty });
-      saveState();
+      updateRelicOptimizer();
+      renderDatabase();
+      renderMasteryAndSyndicates();
+      renderDailies();
+      renderGoals();
       renderMarket();
-      document.getElementById("mkt-item").value = "";
-      document.getElementById("mkt-price").value = "";
-      document.getElementById("mkt-qty").value = "1";
-    });
+      applyLanguage();
+      fetchLiveWorldstate();
 
-    // Init & timers
-    renderFarmFinder();
-    calcFarming();
-    renderBuilds();
-    renderRelics();
-    renderDatabase();
-    renderTracker();
-    renderMarket();
-    applyLanguageUi();
-    fetchWorldstate();
-
-    setInterval(fetchWorldstate, 60000);
-    setInterval(() => {
-      countdown = countdown > 0 ? countdown - 1 : 60;
-      document.getElementById("next-refresh").textContent = `${I18N[state.lang].nextRefresh} ${countdown}s`;
-    }, 1000);
+      setInterval(fetchLiveWorldstate, 60000);
+      setInterval(() => {
+        countdown = countdown > 0 ? countdown - 1 : 60;
+        const prefix = TRANSLATIONS[state.lang].syncPrefix;
+        document.getElementById("countdown-text").textContent = `${prefix} ${countdown}s`;
+      }, 1000);
+    })();
   </script>
 </body>
 </html>
