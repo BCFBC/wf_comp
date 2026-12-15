@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tenno Companion — Ultimate Edition</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --panel: #0f1724;
+      --panel-2: #152033;
+      --border: #253854;
+      --text: #e8f0fc;
+      --muted: #8ea4c2;
+      --accent: #38bdf8;
+      --accent-2: #f59e0b;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #101d30 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 24px;
+      background: rgba(15, 23, 36, 0.92);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.4px; }
+    .brand small { color: var(--accent); font-weight: 600; letter-spacing: 1px; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select, button, input, textarea {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { background: #1e2e49; border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #38bdf8; }
+    button.primary:hover { background: #0369a1; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      min-height: calc(100vh - 76px);
+    }
+
+    nav {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: var(--muted);
+    }
+    .nav-btn.active, .nav-btn:hover {
+      background: var(--panel-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    main { padding: 22px 24px; max-width: 1440px; width: 100%; }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+    }
+
+    .badge-ok { color: var(--ok); font-weight: 700; }
+    .badge-err { color: var(--danger); font-weight: 700; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card h3 { margin: 0 0 12px; font-size: 1.05rem; color: var(--accent); }
+
+    .item {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+      font-size: 0.9rem;
+    }
+    .item:first-of-type { border-top: none; padding-top: 0; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .expiry { color: var(--accent-2); font-size: 0.8rem; display: block; margin-top: 4px; }
+
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: center; }
+    .row > * { flex: 1 1 180px; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      nav { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .nav-btn { width: auto; white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <small>TENNO COMMAND CENTER</small>
+      <h1 id="app-title">Warframe Companion — Ultimate Edition</h1>
+    </div>
+    <div class="controls">
+      <select id="lang-select" aria-label="Language">
+        <option value="DE">Deutsch</option>
+        <option value="EN">English</option>
+      </select>
+      <select id="platform-select" aria-label="Platform">
+        <option value="pc">PC</option>
+        <option value="ps4">PlayStation</option>
+        <option value="xb1">Xbox</option>
+        <option value="swi">Switch</option>
+      </select>
+      <button id="refresh-btn" class="primary">Jetzt aktualisieren</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav id="nav">
+      <button class="nav-btn active" data-tab="live">Live & Events</button>
+      <button class="nav-btn" data-tab="farming">Farm-Finder & Rechner</button>
+      <button class="nav-btn" data-tab="builds">Build-Editor</button>
+      <button class="nav-btn" data-tab="relics">Prime & Relikte</button>
+      <button class="nav-btn" data-tab="database">Datenbank</button>
+      <button class="nav-btn" data-tab="tracker">Fortschritt & Daily</button>
+      <button class="nav-btn" data-tab="market">Market & Platinum</button>
+    </nav>
+
+    <main>
+      <div class="status-bar">
+        <div>
+          <span id="conn-status" class="badge-ok">● LIVE</span>
+          <span id="last-update" class="muted" style="margin-left:10px;">—</span>
+        </div>
+        <div class="muted">
+          <span id="next-refresh">Sync in 60s</span>
+        </div>
+      </div>
+
+      <!-- 1. LIVE & EVENTS -->
+      <section id="tab-live" class="tab-panel active">
+        <div id="live-grid" class="grid"></div>
+      </section>
+
+      <!-- 2. FARMING & CALCULATOR -->
+      <section id="tab-farming" class="tab-panel">
+        <div class="grid">
+          <div class="card">
+            <h3>Farm-Finder (Orientierungshilfe)</h3>
+            <div class="row">
+              <input id="farm-search" type="text" placeholder="z. B. Orokin Cell, Argon, Kuva..." />
+            </div>
+            <div id="farm-results"></div>
+          </div>
+          <div class="card">
+            <h3>Drop- & Run-Rechner</h3>
+            <div class="row">
+              <div>
+                <label class="muted">Drop-Chance (%)</label>
+                <input id="drop-chance" type="number" min="0.1" max="100" step="0.1" value="25" />
+              </div>
+              <div>
+                <label class="muted">Ziel-Drops</label>
+                <input id="target-drops" type="number" min="1" max="500" value="3" />
+              </div>
+              <div>
+                <label class="muted">Drops / Run (Ø)</label>
+                <input id="drops-per-run" type="number" min="0.1" max="50" step="0.1" value="1" />
+              </div>
+            </div>
+            <button id="calc-farm-btn" class="primary">Runs berechnen</button>
+            <div id="farm-calc-out" class="item" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. BUILD EDITOR -->
+      <section id="tab-builds" class="tab-panel">
+        <div class="grid">
+          <div class="card">
+            <h3>Neuen Build speichern</h3>
+            <div class="row">
+              <input id="build-name" type="text" placeholder="Build-Name (z. B. Steel Path Nuker)" />
+              <select id="build-cat">
+                <option value="Warframe">Warframe</option>
+                <option value="Primary">Primary</option>
+                <option value="Secondary">Secondary</option>
+                <option value="Melee">Melee</option>
+                <option value="Companion">Companion</option>
+              </select>
+            </div>
+            <div class="row">
+              <input id="build-item" type="text" placeholder="Warframe / Waffe" />
+              <input id="build-shards" type="text" placeholder="Archon Shards / Arcanes" />
+            </div>
+            <textarea id="build-mods" rows="4" style="width:100%; margin-bottom:10px;" placeholder="Mods, Forma, Polaritäten, Spielstil & Notizen..."></textarea>
+            <button id="save-build-btn" class="primary">Build lokal speichern</button>
+          </div>
+          <div class="card">
+            <h3>Gespeicherte Builds</h3>
+            <div id="build-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PRIME & RELICS -->
+      <section id="tab-relics" class="tab-panel">
+        <div class="card">
+          <h3>Prime- & Relikt-Tracker</h3>
+          <div class="row">
+            <input id="relic-name" type="text" placeholder="Relikt / Prime-Teil (z. B. Lith ... / Chassis)" />
+            <select id="relic-status">
+              <option value="Farmen">Farmen</option>
+              <option value="Im Inventar">Im Inventar</option>
+              <option value="Erledigt">Erledigt</option>
+            </select>
+            <button id="add-relic-btn" class="primary">Eintrag hinzufügen</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Relikt / Teil</th><th>Status</th><th>Aktion</th></tr>
+            </thead>
+            <tbody id="relic-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. DATABASE -->
+      <section id="tab-database" class="tab-panel">
+        <div class="card">
+          <h3>Schnell-Datenbank & Endgame-Referenz</h3>
+          <input id="db-filter" type="text" placeholder="Filter nach Kategorie, Modus oder Stichwort..." style="width:100%; margin-bottom:12px;" />
+          <table>
+            <thead>
+              <tr><th>Bereich</th><th>Eintrag</th><th>Hinweis / Fokus</th></tr>
+            </thead>
+            <tbody id="db-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. TRACKER -->
+      <section id="tab-tracker" class="tab-panel">
+        <div class="grid">
+          <div class="card">
+            <h3>Daily & Weekly Checkliste</h3>
+            <div id="checklist-box"></div>
+          </div>
+          <div class="card">
+            <h3>Persönliche Ziele</h3>
+            <div class="row">
+              <input id="goal-input" type="text" placeholder="Neues Ziel (z. B. Mastery Rank, Focus, Incarnon)..." />
+              <button id="add-goal-btn" class="primary">Hinzufügen</button>
+            </div>
+            <div id="goal-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. MARKET & PLATINUM -->
+      <section id="tab-market" class="tab-panel">
+        <div class="card">
+          <h3>Market- & Platinum-Rechner (Manuelle Werte)</h3>
+          <div class="row">
+            <input id="mkt-item" type="text" placeholder="Item-Name" />
+            <input id="mkt-price" type="number" min="0" step="1" placeholder="Preis (Platinum)" />
+            <input id="mkt-qty" type="number" min="1" step="1" value="1" placeholder="Anzahl" />
+            <button id="add-mkt-btn" class="primary">Hinzufügen</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Item</th><th>Anzahl</th><th>Preis / Stück (Pl)</th><th>Summe (Pl)</th><th>Aktion</th></tr>
+            </thead>
+            <tbody id="mkt-tbody"></tbody>
+          </table>
+          <p id="mkt-total" style="margin-top:12px; font-weight:700; color:var(--accent-2);"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const API_BASE = "https://api.warframestat.us";
+    const STORAGE_KEY = "tenno_companion_ultimate_v1";
+
+    const I18N = {
+      DE: {
+        refresh: "Jetzt aktualisieren",
+        live: "● LIVE VERBUNDEN",
+        errPrefix: "● VERBINDUNG FEHLGESCHLAGEN:",
+        lastUpdate: "Letztes Update",
+        nextRefresh: "Nächster Sync in",
+        empty: "Aktuell keine Daten verfügbar",
+        loading: "Lade Spieldaten...",
+        sections: {
+          fissures: "Void Fissures",
+          alerts: "Alerts",
+          invasions: "Invasionen",
+          events: "Aktuelle Events",
+          sortie: "Sortie",
+          archonHunt: "Archon Hunt",
+          voidTrader: "Baro Ki'Teer",
+          nightwave: "Nightwave",
+          arbitration: "Arbitration",
+          steelPath: "Steel Path"
+        },
+        checklist: [
+          "Sortie abschließen",
+          "Archon Hunt prüfen",
+          "Steel Path Incursions",
+          "Nightwave Acts erledigen",
+          "Syndicate Standing capen",
+          "Extractor / Foundry einsammeln"
+        ]
+      },
+      EN: {
+        refresh: "Refresh now",
+        live: "● LIVE CONNECTED",
+        errPrefix: "● CONNECTION FAILED:",
+        lastUpdate: "Last update",
+        nextRefresh: "Next sync in",
+        empty: "No data currently available",
+        loading: "Loading game data...",
+        sections: {
+          fissures: "Void Fissures",
+          alerts: "Alerts",
+          invasions: "Invasions",
+          events: "Current Events",
+          sortie: "Sortie",
+          archonHunt: "Archon Hunt",
+          voidTrader: "Baro Ki'Teer",
+          nightwave: "Nightwave",
+          arbitration: "Arbitration",
+          steelPath: "Steel Path"
+        },
+        checklist: [
+          "Complete Sortie",
+          "Check Archon Hunt",
+          "Steel Path Incursions",
+          "Complete Nightwave Acts",
+          "Cap Syndicate Standing",
+          "Collect Extractors & Foundry"
+        ]
+      }
+    };
+
+    const FARM_GUIDE = [
+      { item: "Orokin Cell", spots: "Ceres (Gabbro / Seimeni), Saturn (Helene / Terrorem), Deimos", tips: "Nekros / Khora / Hydroid + Resource Booster; Squad für bessere Drop-Effizienz." },
+      { item: "Argon Crystal", spots: "Void (Teshub / Mot / Ukko)", tips: "Zerfällt nach 24h – immer nur bei akutem Bedarf farmen; Container mit AoE öffnen." },
+      { item: "Kuva", spots: "Kuva Siphon / Kuva Flood, Requiem-Fissures, Steel Path", tips: "Auf Requiem-Relikte und Steel-Path-Rotationen achten." },
+      { item: "Endo", spots: "Arbitrations, Rathuum (Sedna - Vodyanoi), Railjack / Zariman", tips: "Mod-Duplikate in Endo umwandeln und Ayatan-Skulpturen bestücken." }
+    ];
+
+    const DB_ROWS = [
+      { area: "Endgame", name: "Steel Path", note: "Höhere Gegnerlevel, doppelte Ressourcen/Steel Essence, Incursions" },
+      { area: "Endgame", name: "Arbitrations", note: "Endlos-Modi mit Revive-Mechanik, Endo & Vitus Essence" },
+      { area: "Endgame", name: "Archon Hunts", note: "Wöchentliche 3-Missionen-Reihe mit Archon Shards" },
+      { area: "Endgame", name: "Duviri / Circuit", note: "Incarnon-Genesis-Adapter & Warframe/Waffen-Rotationen" },
+      { area: "Guides", name: "Eidolons & Bosses", note: "Schwächen, Operator/Amp-Fokus und Squad-Rollen" }
+    ];
+
+    const defaultState = () => ({
+      lang: "DE",
+      platform: "pc",
+      builds: [],
+      relics: [],
+      goals: [],
+      market: [],
+      checks: {}
+    });
+
+    let state = loadState();
+    let liveData = null;
+    let lastUpdatedAt = null;
+    let lastError = "";
+    let countdown = 60;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getEntries(val) {
+      if (!val) return [];
+      return Array.isArray(val) ? val : [val];
+    }
+
+    function itemTitle(item) {
+      return item?.node || item?.mission?.node || item?.location || item?.name || item?.faction || item?.boss || "Activity";
+    }
+
+    function itemDetail(item) {
+      if (item?.missionType || item?.type) {
+        const tier = item?.tier ? `${item.tier} • ` : "";
+        return `${tier}${item.missionType || item.type}${item?.enemy ? " vs " + item.enemy : ""}`;
+      }
+      if (Array.isArray(item?.missions) && item.missions.length) {
+        return item.missions.map(m => m.node || m.type).filter(Boolean).join(" | ");
+      }
+      return item?.description || item?.tooltip || item?.active || "";
+    }
+
+    function itemExpiry(item) {
+      const raw = item?.expiry || item?.endDate || item?.expires || item?.expiresAt;
+      if (!raw) return "";
+      const d = new Date(raw);
+      if (Number.isNaN(d.getTime())) return "";
+      return d.toLocaleString(state.lang === "DE" ? "de-DE" : "en-US");
+    }
+
+    function renderLive() {
+      const t = I18N[state.lang];
+      const statusEl = document.getElementById("conn-status");
+      const lastEl = document.getElementById("last-update");
+      const grid = document.getElementById("live-grid");
+
+      if (lastError) {
+        statusEl.className = "badge-err";
+        statusEl.textContent = `${t.errPrefix} ${lastError}`;
+      } else {
+        statusEl.className = "badge-ok";
+        statusEl.textContent = t.live;
+      }
+
+      lastEl.textContent = lastUpdatedAt
+        ? `${t.lastUpdate}: ${lastUpdatedAt.toLocaleTimeString(state.lang === "DE" ? "de-DE" : "en-US")}`
+        : t.loading;
+
+      const entriesMap = Object.entries(t.sections);
+      grid.innerHTML = entriesMap.map(([key, label]) => {
+        const list = getEntries(liveData?.[key]).slice(0, 6);
+        const bodyHtml = !list.length
+          ? `<p class="muted">${liveData ? t.empty : t.loading}</p>`
+          : list.map(entry => {
+              const exp = itemExpiry(entry);
+              return `
+                <div class="item">
+                  <strong>${escapeHtml(String(itemTitle(entry)))}</strong>
+                  <div class="muted">${escapeHtml(String(itemDetail(entry)))}</div>
+                  ${exp ? `<span class="expiry">${escapeHtml(exp)}</span>` : ""}
+                </div>
+              `;
+            }).join("");
+
+        return `<article class="card"><h3>${escapeHtml(label)}</h3>${bodyHtml}</article>`;
+      }).join("");
+    }
+
+    async function fetchWorldstate() {
+      try {
+        const res = await fetch(`${API_BASE}/${state.platform}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        liveData = await res.json();
+        lastUpdatedAt = new Date();
+        lastError = "";
+        countdown = 60;
+      } catch (err) {
+        lastError = err?.message || "Network error";
+      }
+      renderLive();
+    }
+
+    function renderFarmFinder() {
+      const q = (document.getElementById("farm-search").value || "").trim().toLowerCase();
+      const matches = FARM_GUIDE.filter(x =>
+        !q || x.item.toLowerCase().includes(q) || x.spots.toLowerCase().includes(q) || x.tips.toLowerCase().includes(q)
+      );
+      document.getElementById("farm-results").innerHTML = matches.map(m => `
+        <div class="item">
+          <strong>${escapeHtml(m.item)}</strong>
+          <div class="muted">Ziele: ${escapeHtml(m.spots)}</div>
+          <div class="muted">${escapeHtml(m.tips)}</div>
+        </div>
+      `).join("");
+    }
+
+    function calcFarming() {
+      const p = Math.min(100, Math.max(0.1, Number(document.getElementById("drop-chance").value) || 1)) / 100;
+      const dropsNeeded = Math.max(1, Number(document.getElementById("target-drops").value) || 1);
+      const perRun = Math.max(0.1, Number(document.getElementById("drops-per-run").value) || 1);
+      const expectedRolls = dropsNeeded / p;
+      const estRuns = Math.ceil(expectedRolls / perRun);
+      document.getElementById("farm-calc-out").innerHTML = `
+        <strong>Geschätzte Runs: ~${estRuns}</strong>
+        <div class="muted">Erwartete erfolgreiche Rolls: ${expectedRolls.toFixed(1)} bei ${(p * 100).toFixed(1)}% Chance.</div>
+      `;
+    }
+
+    function renderBuilds() {
+      const box = document.getElementById("build-list");
+      if (!state.builds.length) {
+        box.innerHTML = `<p class="muted">Noch keine Builds gespeichert.</p>`;
+        return;
+      }
+      box.innerHTML = state.builds.map((b, idx) => `
+        <div class="item">
+          <strong>${escapeHtml(b.name)}</strong> <span class="muted">[${escapeHtml(b.cat)} • ${escapeHtml(b.item || "-")}]</span>
+          ${b.shards ? `<div class="expiry">${escapeHtml(b.shards)}</div>` : ""}
+          <pre style="white-space:pre-wrap; margin:6px 0; font-family:inherit; color:var(--muted);">${escapeHtml(b.mods)}</pre>
+          <button onclick="deleteBuild(${idx})">Löschen</button>
+        </div>
+      `).join("");
+    }
+
+    window.deleteBuild = (idx) => {
+      state.builds.splice(idx, 1);
+      saveState();
+      renderBuilds();
+    };
+
+    function renderRelics() {
+      const tbody = document.getElementById("relic-tbody");
+      tbody.innerHTML = state.relics.map((r, idx) => `
+        <tr>
+          <td>${escapeHtml(r.name)}</td>
+          <td>${escapeHtml(r.status)}</td>
+          <td><button onclick="deleteRelic(${idx})">Entfernen</button></td>
+        </tr>
+      `).join("");
+    }
+
+    window.deleteRelic = (idx) => {
+      state.relics.splice(idx, 1);
+      saveState();
+      renderRelics();
+    };
+
+    function renderDatabase() {
+      const q = (document.getElementById("db-filter").value || "").trim().toLowerCase();
+      const rows = DB_ROWS.filter(r =>
+        !q || r.area.toLowerCase().includes(q) || r.name.toLowerCase().includes(q) || r.note.toLowerCase().includes(q)
+      );
+      document.getElementById("db-tbody").innerHTML = rows.map(r => `
+        <tr>
+          <td>${escapeHtml(r.area)}</td>
+          <td><strong>${escapeHtml(r.name)}</strong></td>
+          <td class="muted">${escapeHtml(r.note)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderTracker() {
+      const list = I18N[state.lang].checklist;
+      document.getElementById("checklist-box").innerHTML = list.map(label => {
+        const checked = Boolean(state.checks[label]);
+        return `
+          <label class="item" style="display:flex; gap:10px; align-items:center; cursor:pointer;">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleCheck('${escapeAttr(label)}', this.checked)" />
+            <span style="${checked ? "text-decoration:line-through; color:var(--muted);" : ""}">${escapeHtml(label)}</span>
+          </label>
+        `;
+      }).join("");
+
+      const gBox = document.getElementById("goal-list");
+      gBox.innerHTML = !state.goals.length
+        ? `<p class="muted">Keine persönlichen Ziele eingetragen.</p>`
+        : state.goals.map((g, idx) => `
+            <div class="item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span>${escapeHtml(g)}</span>
+              <button onclick="deleteGoal(${idx})">✕</button>
+            </div>
+          `).join("");
+    }
+
+    window.toggleCheck = (label, checked) => {
+      state.checks[label] = checked;
+      saveState();
+      renderTracker();
+    };
+
+    window.deleteGoal = (idx) => {
+      state.goals.splice(idx, 1);
+      saveState();
+      renderTracker();
+    };
+
+    function renderMarket() {
+      const tbody = document.getElementById("mkt-tbody");
+      let total = 0;
+      tbody.innerHTML = state.market.map((m, idx) => {
+        const sum = m.price * m.qty;
+        total += sum;
+        return `
+          <tr>
+            <td>${escapeHtml(m.item)}</td>
+            <td>${m.qty}</td>
+            <td>${m.price} Pl</td>
+            <td><strong>${sum} Pl</strong></td>
+            <td><button onclick="deleteMarket(${idx})">✕</button></td>
+          </tr>
+        `;
+      }).join("");
+      document.getElementById("mkt-total").textContent = `Gesamtwert: ${total} Platinum`;
+    }
+
+    window.deleteMarket = (idx) => {
+      state.market.splice(idx, 1);
+      saveState();
+      renderMarket();
+    };
+
+    function applyLanguageUi() {
+      const t = I18N[state.lang];
+      document.documentElement.lang = state.lang.toLowerCase();
+      document.getElementById("refresh-btn").textContent = t.refresh;
+      document.getElementById("next-refresh").textContent = `${t.nextRefresh} ${countdown}s`;
+      renderLive();
+      renderTracker();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function escapeAttr(str) {
+      return str.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    // Navigation
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    // Header events
+    const langSelect = document.getElementById("lang-select");
+    const platSelect = document.getElementById("platform-select");
+    langSelect.value = state.lang;
+    platSelect.value = state.platform;
+
+    langSelect.addEventListener("change", () => {
+      state.lang = langSelect.value;
+      saveState();
+      applyLanguageUi();
+    });
+
+    platSelect.addEventListener("change", () => {
+      state.platform = platSelect.value;
+      saveState();
+      fetchWorldstate();
+    });
+
+    document.getElementById("refresh-btn").addEventListener("click", fetchWorldstate);
+    document.getElementById("farm-search").addEventListener("input", renderFarmFinder);
+    document.getElementById("calc-farm-btn").addEventListener("click", calcFarming);
+    document.getElementById("db-filter").addEventListener("input", renderDatabase);
+
+    document.getElementById("save-build-btn").addEventListener("click", () => {
+      const name = document.getElementById("build-name").value.trim();
+      if (!name) return;
+      state.builds.unshift({
+        name,
+        cat: document.getElementById("build-cat").value,
+        item: document.getElementById("build-item").value.trim(),
+        shards: document.getElementById("build-shards").value.trim(),
+        mods: document.getElementById("build-mods").value.trim()
+      });
+      saveState();
+      renderBuilds();
+      document.getElementById("build-name").value = "";
+      document.getElementById("build-item").value = "";
+      document.getElementById("build-shards").value = "";
+      document.getElementById("build-mods").value = "";
+    });
+
+    document.getElementById("add-relic-btn").addEventListener("click", () => {
+      const name = document.getElementById("relic-name").value.trim();
+      if (!name) return;
+      state.relics.push({ name, status: document.getElementById("relic-status").value });
+      saveState();
+      renderRelics();
+      document.getElementById("relic-name").value = "";
+    });
+
+    document.getElementById("add-goal-btn").addEventListener("click", () => {
+      const val = document.getElementById("goal-input").value.trim();
+      if (!val) return;
+      state.goals.push(val);
+      saveState();
+      renderTracker();
+      document.getElementById("goal-input").value = "";
+    });
+
+    document.getElementById("add-mkt-btn").addEventListener("click", () => {
+      const item = document.getElementById("mkt-item").value.trim();
+      const price = Math.max(0, Number(document.getElementById("mkt-price").value) || 0);
+      const qty = Math.max(1, Number(document.getElementById("mkt-qty").value) || 1);
+      if (!item) return;
+      state.market.push({ item, price, qty });
+      saveState();
+      renderMarket();
+      document.getElementById("mkt-item").value = "";
+      document.getElementById("mkt-price").value = "";
+      document.getElementById("mkt-qty").value = "1";
+    });
+
+    // Init & timers
+    renderFarmFinder();
+    calcFarming();
+    renderBuilds();
+    renderRelics();
+    renderDatabase();
+    renderTracker();
+    renderMarket();
+    applyLanguageUi();
+    fetchWorldstate();
+
+    setInterval(fetchWorldstate, 60000);
+    setInterval(() => {
+      countdown = countdown > 0 ? countdown - 1 : 60;
+      document.getElementById("next-refresh").textContent = `${I18N[state.lang].nextRefresh} ${countdown}s`;
+    }, 1000);
+  </script>
+</body>
+</html>
